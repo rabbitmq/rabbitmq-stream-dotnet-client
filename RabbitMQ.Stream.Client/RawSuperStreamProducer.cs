@@ -318,9 +318,14 @@ public class RawSuperStreamProducer : ISuperStreamProducer, IDisposable
             await MaybeAddAndGetProducer(stream).ConfigureAwait(false);
         }
 
-        var v = _producers.Values.Min(p => p.GetLastPublishingId().Result);
+        var producers = _producers.Values;
+        var publishingIds = new List<ulong>(producers.Count);
+        foreach (var producer in producers)
+        {
+            publishingIds.Add(await producer.GetLastPublishingId().ConfigureAwait(false));
+        }
 
-        return v;
+        return publishingIds.Min();
     }
 
     public bool IsOpen()
