@@ -282,7 +282,7 @@ RabbitMQ.Stream.Client.Deliver.Write(System.Span<byte> span) -> int
 RabbitMQ.Stream.Client.GenericProtocolException
 RabbitMQ.Stream.Client.GenericProtocolException.GenericProtocolException(RabbitMQ.Stream.Client.ResponseCode responseCode, string s) -> void
 RabbitMQ.Stream.Client.GzipCompressionCodec
-RabbitMQ.Stream.Client.GzipCompressionCodec.Compress(System.Collections.Generic.List<RabbitMQ.Stream.Client.Message> messages) -> void
+RabbitMQ.Stream.Client.GzipCompressionCodec.Compress(System.Collections.Generic.List<RabbitMQ.Stream.Client.IMessage> messages) -> void
 RabbitMQ.Stream.Client.GzipCompressionCodec.CompressedSize.get -> int
 RabbitMQ.Stream.Client.GzipCompressionCodec.CompressionType.get -> RabbitMQ.Stream.Client.CompressionType
 RabbitMQ.Stream.Client.GzipCompressionCodec.GzipCompressionCodec() -> void
@@ -298,7 +298,7 @@ RabbitMQ.Stream.Client.Hash.Murmur3.Length.set -> void
 RabbitMQ.Stream.Client.Hash.Murmur3.Murmur3(uint seed) -> void
 RabbitMQ.Stream.Client.Hash.Murmur3.Seed.get -> uint
 RabbitMQ.Stream.Client.HashRoutingMurmurStrategy
-RabbitMQ.Stream.Client.HashRoutingMurmurStrategy.HashRoutingMurmurStrategy(System.Func<RabbitMQ.Stream.Client.Message, string> routingKeyExtractor) -> void
+RabbitMQ.Stream.Client.HashRoutingMurmurStrategy.HashRoutingMurmurStrategy(System.Func<RabbitMQ.Stream.Client.IMessage, string> routingKeyExtractor) -> void
 RabbitMQ.Stream.Client.HeartBeatHandler
 RabbitMQ.Stream.Client.IClient
 RabbitMQ.Stream.Client.IClient.Close(string reason) -> System.Threading.Tasks.Task<RabbitMQ.Stream.Client.CloseResponse>
@@ -311,7 +311,7 @@ RabbitMQ.Stream.Client.ICommand.SizeNeeded.get -> int
 RabbitMQ.Stream.Client.ICommand.Version.get -> ushort
 RabbitMQ.Stream.Client.ICommand.Write(System.Span<byte> span) -> int
 RabbitMQ.Stream.Client.ICompressionCodec
-RabbitMQ.Stream.Client.ICompressionCodec.Compress(System.Collections.Generic.List<RabbitMQ.Stream.Client.Message> messages) -> void
+RabbitMQ.Stream.Client.ICompressionCodec.Compress(System.Collections.Generic.List<RabbitMQ.Stream.Client.IMessage> messages) -> void
 RabbitMQ.Stream.Client.ICompressionCodec.CompressedSize.get -> int
 RabbitMQ.Stream.Client.ICompressionCodec.CompressionType.get -> RabbitMQ.Stream.Client.CompressionType
 RabbitMQ.Stream.Client.ICompressionCodec.MessagesCount.get -> int
@@ -346,9 +346,9 @@ RabbitMQ.Stream.Client.IProducer.IsOpen() -> bool
 RabbitMQ.Stream.Client.IProducer.MessagesSent.get -> int
 RabbitMQ.Stream.Client.IProducer.PendingCount.get -> int
 RabbitMQ.Stream.Client.IProducer.PublishCommandsSent.get -> int
-RabbitMQ.Stream.Client.IProducer.Send(System.Collections.Generic.List<(ulong, RabbitMQ.Stream.Client.Message)> messages) -> System.Threading.Tasks.ValueTask
-RabbitMQ.Stream.Client.IProducer.Send(ulong publishingId, RabbitMQ.Stream.Client.Message message) -> System.Threading.Tasks.ValueTask
-RabbitMQ.Stream.Client.IProducer.Send(ulong publishingId, System.Collections.Generic.List<RabbitMQ.Stream.Client.Message> subEntryMessages, RabbitMQ.Stream.Client.CompressionType compressionType) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.IProducer.Send(System.Collections.Generic.List<(ulong, RabbitMQ.Stream.Client.IMessage)> messages) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.IProducer.Send(ulong publishingId, RabbitMQ.Stream.Client.IMessage message) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.IProducer.Send(ulong publishingId, System.Collections.Generic.List<RabbitMQ.Stream.Client.IMessage> subEntryMessages, RabbitMQ.Stream.Client.CompressionType compressionType) -> System.Threading.Tasks.ValueTask
 RabbitMQ.Stream.Client.IProducerConfig
 RabbitMQ.Stream.Client.IProducerConfig.BatchSize.get -> int
 RabbitMQ.Stream.Client.IProducerConfig.BatchSize.set -> void
@@ -406,7 +406,7 @@ RabbitMQ.Stream.Client.MetaDataUpdate.SizeNeeded.get -> int
 RabbitMQ.Stream.Client.MetaDataUpdate.Stream.get -> string
 RabbitMQ.Stream.Client.MetaDataUpdate.Write(System.Span<byte> span) -> int
 RabbitMQ.Stream.Client.NoneCompressionCodec
-RabbitMQ.Stream.Client.NoneCompressionCodec.Compress(System.Collections.Generic.List<RabbitMQ.Stream.Client.Message> messages) -> void
+RabbitMQ.Stream.Client.NoneCompressionCodec.Compress(System.Collections.Generic.List<RabbitMQ.Stream.Client.IMessage> messages) -> void
 RabbitMQ.Stream.Client.NoneCompressionCodec.CompressedSize.get -> int
 RabbitMQ.Stream.Client.NoneCompressionCodec.CompressionType.get -> RabbitMQ.Stream.Client.CompressionType
 RabbitMQ.Stream.Client.NoneCompressionCodec.MessagesCount.get -> int
@@ -472,7 +472,7 @@ RabbitMQ.Stream.Client.ProtocolException.ProtocolException(string s) -> void
 RabbitMQ.Stream.Client.Publish
 RabbitMQ.Stream.Client.Publish.MessageCount.get -> int
 RabbitMQ.Stream.Client.Publish.Publish() -> void
-RabbitMQ.Stream.Client.Publish.Publish(byte publisherId, System.Collections.Generic.List<(ulong, RabbitMQ.Stream.Client.Message)> messages) -> void
+RabbitMQ.Stream.Client.Publish.Publish(byte publisherId, System.Collections.Generic.List<(ulong, RabbitMQ.Stream.Client.IMessage)> messages) -> void
 RabbitMQ.Stream.Client.Publish.SizeNeeded.get -> int
 RabbitMQ.Stream.Client.Publish.Write(System.Span<byte> span) -> int
 RabbitMQ.Stream.Client.PublishConfirm
@@ -523,9 +523,9 @@ RabbitMQ.Stream.Client.RawProducer.IncomingFrames.get -> int
 RabbitMQ.Stream.Client.RawProducer.MessagesSent.get -> int
 RabbitMQ.Stream.Client.RawProducer.PendingCount.get -> int
 RabbitMQ.Stream.Client.RawProducer.PublishCommandsSent.get -> int
-RabbitMQ.Stream.Client.RawProducer.Send(System.Collections.Generic.List<(ulong, RabbitMQ.Stream.Client.Message)> messages) -> System.Threading.Tasks.ValueTask
-RabbitMQ.Stream.Client.RawProducer.Send(ulong publishingId, RabbitMQ.Stream.Client.Message message) -> System.Threading.Tasks.ValueTask
-RabbitMQ.Stream.Client.RawProducer.Send(ulong publishingId, System.Collections.Generic.List<RabbitMQ.Stream.Client.Message> subEntryMessages, RabbitMQ.Stream.Client.CompressionType compressionType) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.RawProducer.Send(System.Collections.Generic.List<(ulong, RabbitMQ.Stream.Client.IMessage)> messages) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.RawProducer.Send(ulong publishingId, RabbitMQ.Stream.Client.IMessage message) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.RawProducer.Send(ulong publishingId, System.Collections.Generic.List<RabbitMQ.Stream.Client.IMessage> subEntryMessages, RabbitMQ.Stream.Client.CompressionType compressionType) -> System.Threading.Tasks.ValueTask
 RabbitMQ.Stream.Client.RawProducerConfig
 RabbitMQ.Stream.Client.RawProducerConfig.ConfirmHandler.get -> System.Action<RabbitMQ.Stream.Client.Confirmation>
 RabbitMQ.Stream.Client.RawProducerConfig.ConfirmHandler.set -> void
@@ -552,14 +552,14 @@ RabbitMQ.Stream.Client.RawSuperStreamProducer.IsOpen() -> bool
 RabbitMQ.Stream.Client.RawSuperStreamProducer.MessagesSent.get -> int
 RabbitMQ.Stream.Client.RawSuperStreamProducer.PendingCount.get -> int
 RabbitMQ.Stream.Client.RawSuperStreamProducer.PublishCommandsSent.get -> int
-RabbitMQ.Stream.Client.RawSuperStreamProducer.Send(System.Collections.Generic.List<(ulong, RabbitMQ.Stream.Client.Message)> messages) -> System.Threading.Tasks.ValueTask
-RabbitMQ.Stream.Client.RawSuperStreamProducer.Send(ulong publishingId, RabbitMQ.Stream.Client.Message message) -> System.Threading.Tasks.ValueTask
-RabbitMQ.Stream.Client.RawSuperStreamProducer.Send(ulong publishingId, System.Collections.Generic.List<RabbitMQ.Stream.Client.Message> subEntryMessages, RabbitMQ.Stream.Client.CompressionType compressionType) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.RawSuperStreamProducer.Send(System.Collections.Generic.List<(ulong, RabbitMQ.Stream.Client.IMessage)> messages) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.RawSuperStreamProducer.Send(ulong publishingId, RabbitMQ.Stream.Client.IMessage message) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.RawSuperStreamProducer.Send(ulong publishingId, System.Collections.Generic.List<RabbitMQ.Stream.Client.IMessage> subEntryMessages, RabbitMQ.Stream.Client.CompressionType compressionType) -> System.Threading.Tasks.ValueTask
 RabbitMQ.Stream.Client.RawSuperStreamProducerConfig
 RabbitMQ.Stream.Client.RawSuperStreamProducerConfig.ConfirmHandler.get -> System.Action<(string, RabbitMQ.Stream.Client.Confirmation)>
 RabbitMQ.Stream.Client.RawSuperStreamProducerConfig.ConfirmHandler.set -> void
 RabbitMQ.Stream.Client.RawSuperStreamProducerConfig.RawSuperStreamProducerConfig(string superStream) -> void
-RabbitMQ.Stream.Client.RawSuperStreamProducerConfig.Routing.get -> System.Func<RabbitMQ.Stream.Client.Message, string>
+RabbitMQ.Stream.Client.RawSuperStreamProducerConfig.Routing.get -> System.Func<RabbitMQ.Stream.Client.IMessage, string>
 RabbitMQ.Stream.Client.RawSuperStreamProducerConfig.Routing.set -> void
 RabbitMQ.Stream.Client.RawSuperStreamProducerConfig.SuperStream.get -> string
 RabbitMQ.Stream.Client.Reliable.ConfirmationPipe
@@ -597,15 +597,15 @@ RabbitMQ.Stream.Client.Reliable.ConsumerFactory._consumerConfig -> RabbitMQ.Stre
 RabbitMQ.Stream.Client.Reliable.MessagesConfirmation
 RabbitMQ.Stream.Client.Reliable.MessagesConfirmation.InsertDateTime.get -> System.DateTime
 RabbitMQ.Stream.Client.Reliable.MessagesConfirmation.InsertDateTime.init -> void
-RabbitMQ.Stream.Client.Reliable.MessagesConfirmation.Messages.get -> System.Collections.Generic.List<RabbitMQ.Stream.Client.Message>
+RabbitMQ.Stream.Client.Reliable.MessagesConfirmation.Messages.get -> System.Collections.Generic.List<RabbitMQ.Stream.Client.IMessage>
 RabbitMQ.Stream.Client.Reliable.MessagesConfirmation.MessagesConfirmation() -> void
 RabbitMQ.Stream.Client.Reliable.MessagesConfirmation.PublishingId.get -> ulong
 RabbitMQ.Stream.Client.Reliable.MessagesConfirmation.Status.get -> RabbitMQ.Stream.Client.Reliable.ConfirmationStatus
 RabbitMQ.Stream.Client.Reliable.MessagesConfirmation.Stream.get -> string
 RabbitMQ.Stream.Client.Reliable.Producer
-RabbitMQ.Stream.Client.Reliable.Producer.Send(RabbitMQ.Stream.Client.Message message) -> System.Threading.Tasks.ValueTask
-RabbitMQ.Stream.Client.Reliable.Producer.Send(System.Collections.Generic.List<RabbitMQ.Stream.Client.Message> messages) -> System.Threading.Tasks.ValueTask
-RabbitMQ.Stream.Client.Reliable.Producer.Send(System.Collections.Generic.List<RabbitMQ.Stream.Client.Message> messages, RabbitMQ.Stream.Client.CompressionType compressionType) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.Reliable.Producer.Send(RabbitMQ.Stream.Client.IMessage message) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.Reliable.Producer.Send(System.Collections.Generic.List<RabbitMQ.Stream.Client.IMessage> messages) -> System.Threading.Tasks.ValueTask
+RabbitMQ.Stream.Client.Reliable.Producer.Send(System.Collections.Generic.List<RabbitMQ.Stream.Client.IMessage> messages, RabbitMQ.Stream.Client.CompressionType compressionType) -> System.Threading.Tasks.ValueTask
 RabbitMQ.Stream.Client.Reliable.ProducerConfig
 RabbitMQ.Stream.Client.Reliable.ProducerConfig.ClientProvidedName.get -> string
 RabbitMQ.Stream.Client.Reliable.ProducerConfig.ClientProvidedName.set -> void
@@ -636,7 +636,7 @@ RabbitMQ.Stream.Client.Reliable.ReliableConfig.StreamSystem.get -> RabbitMQ.Stre
 RabbitMQ.Stream.Client.Reliable.SuperStreamConfig
 RabbitMQ.Stream.Client.Reliable.SuperStreamConfig.Enabled.get -> bool
 RabbitMQ.Stream.Client.Reliable.SuperStreamConfig.Enabled.init -> void
-RabbitMQ.Stream.Client.Reliable.SuperStreamConfig.Routing.get -> System.Func<RabbitMQ.Stream.Client.Message, string>
+RabbitMQ.Stream.Client.Reliable.SuperStreamConfig.Routing.get -> System.Func<RabbitMQ.Stream.Client.IMessage, string>
 RabbitMQ.Stream.Client.Reliable.SuperStreamConfig.Routing.set -> void
 RabbitMQ.Stream.Client.ResponseCode
 RabbitMQ.Stream.Client.ResponseCode.AccessRefused = 16 -> RabbitMQ.Stream.Client.ResponseCode
@@ -753,7 +753,7 @@ readonly RabbitMQ.Stream.Client.Reliable.ReliableBase.SemaphoreSlim -> System.Th
 static RabbitMQ.Stream.Client.AMQP.Data.Parse(ref System.Buffers.SequenceReader<byte> reader, ref int byteRead) -> RabbitMQ.Stream.Client.AMQP.Data
 static RabbitMQ.Stream.Client.AMQP.DescribedFormatCode.Write(System.Span<byte> span, byte data) -> int
 static RabbitMQ.Stream.Client.Client.Create(RabbitMQ.Stream.Client.ClientParameters parameters, Microsoft.Extensions.Logging.ILogger logger = null) -> System.Threading.Tasks.Task<RabbitMQ.Stream.Client.Client>
-static RabbitMQ.Stream.Client.CompressionHelper.Compress(System.Collections.Generic.List<RabbitMQ.Stream.Client.Message> messages, RabbitMQ.Stream.Client.CompressionType compressionType) -> RabbitMQ.Stream.Client.ICompressionCodec
+static RabbitMQ.Stream.Client.CompressionHelper.Compress(System.Collections.Generic.List<RabbitMQ.Stream.Client.IMessage> messages, RabbitMQ.Stream.Client.CompressionType compressionType) -> RabbitMQ.Stream.Client.ICompressionCodec
 static RabbitMQ.Stream.Client.CompressionHelper.UnCompress(RabbitMQ.Stream.Client.CompressionType compressionType, System.Buffers.ReadOnlySequence<byte> source, uint dataLen, uint unCompressedDataSize) -> System.Buffers.ReadOnlySequence<byte>
 static RabbitMQ.Stream.Client.LeaderLocator.ClientLocal.get -> RabbitMQ.Stream.Client.LeaderLocator
 static RabbitMQ.Stream.Client.LeaderLocator.LeastLeaders.get -> RabbitMQ.Stream.Client.LeaderLocator

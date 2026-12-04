@@ -27,9 +27,9 @@ namespace Tests
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
                 await rawProducer.Send(1, new Message(new byte[] { 1 })));
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
-                await rawProducer.Send(new List<(ulong, Message)>()));
+                await rawProducer.Send(new List<(ulong, IMessage)>()));
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
-                await rawProducer.Send(1, new List<Message>(), CompressionType.Gzip));
+                await rawProducer.Send(1, new List<IMessage>(), CompressionType.Gzip));
 
             var producer = await Producer.Create(new ProducerConfig(system, stream));
             Assert.True(producer.IsOpen());
@@ -38,10 +38,10 @@ namespace Tests
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
                 await producer.Send(new Message(new byte[] { 1 })));
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
-                await producer.Send(new List<Message>()));
+                await producer.Send(new List<IMessage>()));
 
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
-                await producer.Send(new List<Message>(), CompressionType.Gzip));
+                await producer.Send(new List<IMessage>(), CompressionType.Gzip));
 
             await SystemUtils.CleanUpStreamSystem(system, stream);
         }
@@ -75,9 +75,9 @@ namespace Tests
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
                 await rawSuperStreamProducer.Send(1, new Message(new byte[] { 1 })));
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
-                await rawSuperStreamProducer.Send(new List<(ulong, Message)>()));
+                await rawSuperStreamProducer.Send(new List<(ulong, IMessage)>()));
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
-                await rawSuperStreamProducer.Send(1, new List<Message>(), CompressionType.Gzip));
+                await rawSuperStreamProducer.Send(1, new List<IMessage>(), CompressionType.Gzip));
 
             var producer = await Producer.Create(new ProducerConfig(system, superStreamName)
             {
@@ -101,9 +101,9 @@ namespace Tests
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
                 await producer.Send(new Message(new byte[] { 1 })));
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
-                await producer.Send(new List<Message>()));
+                await producer.Send(new List<IMessage>()));
             await Assert.ThrowsAsync<AlreadyClosedException>(async () =>
-                await producer.Send(new List<Message>(), CompressionType.Gzip));
+                await producer.Send(new List<IMessage>(), CompressionType.Gzip));
 
             await system.DeleteSuperStream(superStreamName);
             await system.Close();

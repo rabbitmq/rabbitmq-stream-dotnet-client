@@ -209,7 +209,7 @@ namespace Tests
         {
             const string UniCode = "Alan Mathison Turing（1912 年 6 月 23 日 - 1954 年 6 月 7 日）是英国数学家";
 
-            void PumpMessages(ICollection<Message> messages, string prefix)
+            void PumpMessages(ICollection<IMessage> messages, string prefix)
             {
                 for (var i = 0; i < 5; i++)
                 {
@@ -282,11 +282,11 @@ namespace Tests
             var rawProducer = await system.CreateRawProducer(
                 new RawProducerConfig(stream) { Reference = "producer" });
 
-            var messagesNone = new List<Message>();
+            var messagesNone = new List<IMessage>();
             PumpMessages(messagesNone, "None");
             await rawProducer.Send(1, messagesNone, CompressionType.None);
 
-            var messagesGzip = new List<Message>();
+            var messagesGzip = new List<IMessage>();
             PumpMessages(messagesGzip, "Gzip");
             await rawProducer.Send(2, messagesGzip, CompressionType.Gzip);
 
@@ -768,7 +768,7 @@ namespace Tests
                     await Task.CompletedTask;
                 }
             });
-            var messages = new List<Message>();
+            var messages = new List<IMessage>();
             const int MessagesToSend = 500;
             const int BatchSize = 100;
             ulong pid = 0;

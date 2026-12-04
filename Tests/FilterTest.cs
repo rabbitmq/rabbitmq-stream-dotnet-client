@@ -82,7 +82,7 @@ public class FilterTest
 
         async Task SendTo(string state)
         {
-            var messages = new List<Message>();
+            var messages = new List<IMessage>();
             for (var i = 0; i < ToSend; i++)
             {
                 var message = new Message(Encoding.UTF8.GetBytes($"Message: {i}.  State: {state}"))

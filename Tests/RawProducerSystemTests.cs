@@ -142,7 +142,7 @@ namespace Tests
         public async Task ProducerMessagesListLenValidation()
         {
             // by protocol the subEntryList is ushort
-            var messages = new List<Message>();
+            var messages = new List<IMessage>();
             for (var i = 0; i < (ushort.MaxValue + 1); i++)
             {
                 messages.Add(new Message(Encoding.UTF8.GetBytes($"data_{i}")));
@@ -174,7 +174,7 @@ namespace Tests
             // one for the point 1
             // 50 for the point 2
             // one for the point 3
-            var messages = new List<Message>();
+            var messages = new List<IMessage>();
             for (var i = 0; i < 50; i++)
             {
                 messages.Add(new Message(Encoding.UTF8.GetBytes($"sub{i}")));
@@ -296,7 +296,7 @@ namespace Tests
                 Reference = "producer",
                 MaxInFlight = 100, // in this case the batch send can't be greater than 100
             });
-            var messages = new List<(ulong, Message)>();
+            var messages = new List<(ulong, IMessage)>();
             // 101 > MaxInFlight so it must raise an exception
             for (var i = 0; i < 101; i++)
             {
@@ -429,7 +429,7 @@ namespace Tests
             Assert.Equal(
                 $"ProducerInfo(Stream={stream}, Reference=producer, Identifier=, Partitions=)",
                 rawProducer.Info.ToString());
-            var messages = new List<(ulong, Message)>();
+            var messages = new List<(ulong, IMessage)>();
             for (var i = 1; i <= NumberOfMessages; i++)
             {
                 messages.Add(((ulong)i, new Message(Encoding.UTF8.GetBytes($"data_{i}"))));
