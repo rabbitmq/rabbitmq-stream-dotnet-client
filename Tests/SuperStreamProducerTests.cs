@@ -233,7 +233,7 @@ public class SuperStreamProducerTests
         Assert.True(streamProducer.ConfirmFrames == 0);
         Assert.True(streamProducer.PublishCommandsSent == 0);
         Assert.True(streamProducer.PendingCount == 0);
-        var messages = new List<Message>();
+        var messages = new List<IMessage>();
         for (ulong i = 0; i < 20; i++)
         {
             // We should not have any errors and according to the routing strategy
@@ -284,7 +284,7 @@ public class SuperStreamProducerTests
         Assert.True(streamProducer.MessagesSent == 20 * 2);
 
         await Assert.ThrowsAsync<RouteNotFoundException>(async () => await streamProducer.Send(
-            new List<(ulong, Message)>() { (55, messageNotRouted) }));
+            new List<(ulong, IMessage)>() { (55, messageNotRouted) }));
 
         await streamProducer.Send(++id, messages, CompressionType.Gzip);
 
@@ -296,7 +296,7 @@ public class SuperStreamProducerTests
 
         await Assert.ThrowsAsync<RouteNotFoundException>(async () =>
             await streamProducer.Send(++id,
-                new List<Message>() { messageNotRouted }, CompressionType.Gzip));
+                new List<IMessage>() { messageNotRouted }, CompressionType.Gzip));
 
         Assert.True(await streamProducer.Close() == ResponseCode.Ok);
         await system.DeleteSuperStream(superStreamName);
@@ -320,7 +320,7 @@ public class SuperStreamProducerTests
                     RoutingStrategyType = RoutingStrategyType.Key // this is the key routing strategy
                 }
             });
-        var messages = new List<Message>();
+        var messages = new List<IMessage>();
         for (ulong i = 0; i < 20; i++)
         {
             // We should not have any errors and according to the routing strategy
@@ -364,7 +364,7 @@ public class SuperStreamProducerTests
         await SystemUtils.WaitUntilAsync(() => SystemUtils.HttpGetQMsgCount($"{superStreamName}-2") == 6 * 2);
 
         await Assert.ThrowsAsync<RouteNotFoundException>(async () => await producer.Send(
-            new List<Message>() { messageNotRouted }));
+            new List<IMessage>() { messageNotRouted }));
 
         await producer.Send(messages, CompressionType.Gzip);
 
@@ -376,7 +376,7 @@ public class SuperStreamProducerTests
 
         await Assert.ThrowsAsync<RouteNotFoundException>(async () =>
             await producer.Send(
-                new List<Message>() { messageNotRouted }, CompressionType.Gzip));
+                new List<IMessage>() { messageNotRouted }, CompressionType.Gzip));
         await producer.Close();
         await system.DeleteSuperStream(superStreamName);
         await system.Close();
@@ -442,7 +442,7 @@ public class SuperStreamProducerTests
                 Routing = message1 => message1.Properties.MessageId.ToString(),
                 Reference = "reference"
             });
-        var messages = new List<(ulong, Message)>();
+        var messages = new List<(ulong, IMessage)>();
         for (ulong i = 0; i < 20; i++)
         {
             var message = new Message(Encoding.Default.GetBytes("hello"))
@@ -482,7 +482,7 @@ public class SuperStreamProducerTests
                 Routing = message1 => message1.Properties.MessageId.ToString(),
                 Reference = "ref1"
             });
-        var messages = new List<Message>();
+        var messages = new List<IMessage>();
         for (ulong i = 0; i < 20; i++)
         {
             var message = new Message(Encoding.Default.GetBytes("hello"))
@@ -698,9 +698,9 @@ public class SuperStreamProducerTests
                 Routing = message1 => message1.Properties.MessageId.ToString(),
             });
         // List for the batch send 
-        var batchSendMessages = new List<(ulong, Message)>();
+        var batchSendMessages = new List<(ulong, IMessage)>();
         // List for sub entry messages 
-        var messagesForSubEntry = new List<Message>();
+        var messagesForSubEntry = new List<IMessage>();
 
         for (ulong i = 0; i < 20; i++)
         {
@@ -747,9 +747,9 @@ public class SuperStreamProducerTests
                 Reference = "reference"
             });
         // List for the batch send 
-        var batchSendMessages = new List<(ulong, Message)>();
+        var batchSendMessages = new List<(ulong, IMessage)>();
         // List for sub entry messages 
-        var messagesForSubEntry = new List<Message>();
+        var messagesForSubEntry = new List<IMessage>();
 
         for (ulong i = 0; i < 20; i++)
         {
@@ -797,7 +797,7 @@ public class SuperStreamProducerTests
         }
         );
 
-        var batchSendMessages = new List<Message>();
+        var batchSendMessages = new List<IMessage>();
 
         for (ulong i = 0; i < 20; i++)
         {
@@ -830,7 +830,7 @@ public class SuperStreamProducerTests
         // We send 20 messages and we should have confirmation messages == stream messages count
         // total count must be 20 divided by 3 streams (not in equals way..)
         var testPassed = new TaskCompletionSource<bool>();
-        var confirmedList = new ConcurrentBag<(string, Message)>();
+        var confirmedList = new ConcurrentBag<(string, IMessage)>();
         var system = await StreamSystem.Create(new StreamSystemConfig());
         var superStreamName = $"ReliableProducerHandleConfirmation_super_stream_{Guid.NewGuid()}";
         await system.CreateSuperStream(new PartitionsSuperStreamSpec(superStreamName, 3));

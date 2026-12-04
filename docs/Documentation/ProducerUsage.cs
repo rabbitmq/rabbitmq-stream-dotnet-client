@@ -71,7 +71,7 @@ public class ProducerUsage
 
         var message = new Message(Encoding.UTF8.GetBytes("hello")); // <1>
         await producer.Send(message).ConfigureAwait(false); // <2>
-        var list = new List<Message> {message};
+        var list = new List<IMessage> {message};
         await producer.Send(list).ConfigureAwait(false); // <3>
         await producer.Send(list, CompressionType.Gzip).ConfigureAwait(false); // <4>
 
@@ -178,7 +178,7 @@ public class ProducerUsage
         ).ConfigureAwait(false);
 
         var message = new Message(Encoding.UTF8.GetBytes("hello")); 
-        var list = new List<Message> {message, message, message}; // <1>
+        var list = new List<IMessage> {message, message, message}; // <1>
         await producer.Send(list, CompressionType.Gzip).ConfigureAwait(false); // <2>
 
         await producer.Close().ConfigureAwait(false);

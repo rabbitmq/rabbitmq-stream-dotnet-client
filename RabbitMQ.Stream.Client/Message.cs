@@ -9,13 +9,77 @@ using RabbitMQ.Stream.Client.AMQP;
 
 namespace RabbitMQ.Stream.Client
 {
-    public class Message
+    public interface IMessage
     {
-        public Message(byte[] data) : this(new Data(new ReadOnlySequence<byte>(data)))
+        Annotations Annotations { get; }
+
+        ApplicationProperties ApplicationProperties { get; set; }
+
+        Properties Properties { get; set; }
+
+        Data Data { get; }
+
+        // MessageHeader and AmqpValue are only in get.
+        // Just to have the compatibility with AMQP 1.0
+        // In this specific case it is not needed
+        Header MessageHeader { get; }
+
+        object AmqpValue { get; }
+
+        internal ulong MessageOffset { get; set; }
+
+        int Size { get; }
+
+        int Write(Span<byte> span);
+
+        /// <summary>
+        /// Release message memory
+        /// </summary>
+        void Release();
+    }
+
+    public class Message : BaseMessage
+    {
+        public Message(byte[] data) : base(new Data(new ReadOnlySequence<byte>(data)))
         {
         }
 
-        public Message(Data data)
+        public Message(Data data) : base(data)
+        {
+        }
+
+        public override void Release()
+        {
+            // We’re not doing anything, because in this implementation our memory isn’t from the pool.
+        }
+    }
+
+    public class MessageMemory : BaseMessage
+    {
+        private IMemoryOwner<byte> memory;
+
+        public MessageMemory(IMemoryOwner<byte> memory, int size) : base(new Data(new ReadOnlySequence<byte>(memory.Memory.Slice(0, size))))
+        {
+            this.memory = memory;
+        }
+
+        public MessageMemory(Data data) : base(data)
+        {
+        }
+
+        public override void Release()
+        {
+            if (memory != null)
+            {
+                memory.Dispose();
+                memory = null;
+            }
+        }
+    }
+
+    public abstract class BaseMessage : IMessage
+    {
+        protected BaseMessage(Data data)
         {
             Data = data;
         }
@@ -28,13 +92,11 @@ namespace RabbitMQ.Stream.Client
 
         public Data Data { get; }
 
-        // MessageHeader and AmqpValue are only in get.
-        // Just to have the compatibility with AMQP 1.0
-        // In this specific case it is not needed
         public Header MessageHeader { get; internal set; }
+
         public object AmqpValue { get; internal set; }
 
-        internal ulong MessageOffset { get; set; }
+        ulong IMessage.MessageOffset { get; set; }
 
         public int Size => Data.Size +
                            (Properties?.Size ?? 0) +
@@ -71,20 +133,22 @@ namespace RabbitMQ.Stream.Client
             return new ReadOnlySequence<byte>(data);
         }
 
+        public abstract void Release();
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         // This wrapper was added to be used in async methods
         // where the SequenceReader is not available
         // see RawConsumer:ParseChunk for more details
         // at some point we could remove this wrapper
         // and use system.io.pipeline instead of SequenceReader
-        public static Message From(ref ReadOnlySequence<byte> seq, uint len)
+        public static IMessage From(ref ReadOnlySequence<byte> seq, uint len)
         {
             var reader = new SequenceReader<byte>(seq);
             return From(ref reader, len);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Message From(ref SequenceReader<byte> reader, uint len)
+        public static IMessage From(ref SequenceReader<byte> reader, uint len)
         {
             //                                                         Bare Message
             //                                                             |
@@ -155,6 +219,7 @@ namespace RabbitMQ.Stream.Client
                 AmqpValue = amqpValue,
                 MessageHeader = header
             };
+
             return msg;
         }
     }

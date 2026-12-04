@@ -71,7 +71,7 @@ namespace RabbitMQ.Stream.Client
     {
         public List<string> Values { get; set; }
         public bool MatchUnfiltered { get; set; }
-        public Func<Message, bool> PostFilter { get; set; }
+        public Func<IMessage, bool> PostFilter { get; set; }
     }
 
     public record RawConsumerConfig : IConsumerConfig
@@ -124,7 +124,7 @@ namespace RabbitMQ.Stream.Client
         // stream must exist before the consumer is created.
         public string Stream { get; }
 
-        public Func<RawConsumer, MessageContext, Message, Task> MessageHandler { get; set; }
+        public Func<RawConsumer, MessageContext, IMessage, Task> MessageHandler { get; set; }
 
         public Func<string, Task> ConnectionClosedHandler { get; set; }
     }
@@ -286,7 +286,7 @@ namespace RabbitMQ.Stream.Client
             try
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                Message MessageFromSequence(ref ReadOnlySequence<byte> unCompressedData, ref int compressOffset)
+                IMessage MessageFromSequence(ref ReadOnlySequence<byte> unCompressedData, ref int compressOffset)
                 {
                     try
                     {
@@ -325,7 +325,7 @@ namespace RabbitMQ.Stream.Client
                 }
 
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                async Task DispatchMessage(Message message, ulong i)
+                async Task DispatchMessage(IMessage message, ulong i)
                 {
                     // the message failed to parse: the error is already logged by MessageFromSequence
                     if (message is null)
