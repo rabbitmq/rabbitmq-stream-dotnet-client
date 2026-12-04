@@ -97,9 +97,9 @@ namespace RabbitMQ.Stream.Client
     {
         private readonly byte publisherId;
         private readonly ulong publishingId;
-        private readonly Message data;
+        private readonly IMessage data;
 
-        public OutgoingMsg(byte publisherId, ulong publishingId, Message data)
+        public OutgoingMsg(byte publisherId, ulong publishingId, IMessage data)
         {
             this.publisherId = publisherId;
             this.publishingId = publishingId;
@@ -110,7 +110,7 @@ namespace RabbitMQ.Stream.Client
 
         public ulong PublishingId => publishingId;
 
-        public Message Data => data;
+        public IMessage Data => data;
         public int SizeNeeded => 0;
 
         public int Write(Span<byte> span)

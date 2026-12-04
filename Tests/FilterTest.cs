@@ -82,7 +82,7 @@ public class FilterTest
 
         async Task SendTo(string state)
         {
-            var messages = new List<Message>();
+            var messages = new List<IMessage>();
             for (var i = 0; i < ToSend; i++)
             {
                 var message = new Message(Encoding.UTF8.GetBytes($"Message: {i}.  State: {state}"))
@@ -103,7 +103,7 @@ public class FilterTest
         await Task.Delay(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
 
         var testPassedAlabama = new TaskCompletionSource<int>();
-        var consumedAlabama = new List<Message>();
+        var consumedAlabama = new List<IMessage>();
         var consumerAlabama = await Consumer.Create(new ConsumerConfig(system, stream)
         {
             OffsetSpec = new OffsetTypeFirst(),
@@ -140,7 +140,7 @@ public class FilterTest
 
         await consumerAlabama.Close().ConfigureAwait(false);
         // let's reset 
-        var consumedNY = new List<Message>();
+        var consumedNY = new List<IMessage>();
 
         var consumerNY = await Consumer.Create(new ConsumerConfig(system, stream)
         {
@@ -213,7 +213,7 @@ public class FilterTest
         await Task.Delay(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
 
         var testPassedAlabama = new TaskCompletionSource<int>();
-        var consumedAlabama = new List<Message>();
+        var consumedAlabama = new List<IMessage>();
         var consumerAlabama = await Consumer.Create(new ConsumerConfig(system, stream)
         {
             OffsetSpec = new OffsetTypeFirst(),
@@ -250,7 +250,7 @@ public class FilterTest
 
         await consumerAlabama.Close().ConfigureAwait(false);
         // let's reset 
-        var consumedNY = new List<Message>();
+        var consumedNY = new List<IMessage>();
 
         var consumerNY = await Consumer.Create(new ConsumerConfig(system, stream)
         {
@@ -352,7 +352,7 @@ public class FilterTest
         Assert.Equal(ToSend - 1, messagesConfirmed);
         Assert.Equal(1, messagesError);
 
-        var consumed = new List<Message>();
+        var consumed = new List<IMessage>();
         var consumer = await Consumer.Create(new ConsumerConfig(system, stream)
         {
             OffsetSpec = new OffsetTypeFirst(),
