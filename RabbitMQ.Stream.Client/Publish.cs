@@ -53,8 +53,6 @@ namespace RabbitMQ.Stream.Client
                 // not stream encoded data
                 offset += WireFormatting.WriteUInt32(span[offset..], (uint)msg.Size);
                 offset += msg.Write(span[offset..]);
-
-                msg.Release();
             }
 
             return offset;

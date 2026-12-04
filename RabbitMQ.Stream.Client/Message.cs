@@ -33,7 +33,7 @@ namespace RabbitMQ.Stream.Client
         int Write(Span<byte> span);
 
         /// <summary>
-        /// Release the resources after send message
+        /// Release message memory
         /// </summary>
         void Release();
     }
