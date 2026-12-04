@@ -283,16 +283,33 @@ namespace RabbitMQ.Stream.Client
 
         private async Task SendMessages(List<(ulong, IMessage)> messages, bool clearMessagesList = true)
         {
-            ThrowIfClosed();
-            if (IsFilteringEnabled)
+            try
             {
-                await _client.Publish(new PublishFilter(EntityId, messages, _config.Filter.FilterValue,
-                        Logger))
-                    .ConfigureAwait(false);
+                ThrowIfClosed();
+                if (IsFilteringEnabled)
+                {
+                    await _client.Publish(new PublishFilter(EntityId, messages, _config.Filter.FilterValue,
+                            Logger))
+                        .ConfigureAwait(false);
+                }
+                else
+                {
+                    await _client.Publish(new Publish(EntityId, messages)).ConfigureAwait(false);
+                }
             }
-            else
+            finally
             {
-                await _client.Publish(new Publish(EntityId, messages)).ConfigureAwait(false);
+                try
+                {
+                    foreach (var message in messages)
+                    {
+                        message.Item2.Release();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogError(ex, $"Error calling '{nameof(IMessage.Release)}' on the message");
+                }
             }
 
             if (clearMessagesList)

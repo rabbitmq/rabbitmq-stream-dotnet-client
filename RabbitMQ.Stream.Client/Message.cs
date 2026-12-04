@@ -31,15 +31,32 @@ namespace RabbitMQ.Stream.Client
         int Size { get; }
 
         int Write(Span<byte> span);
+
+        /// <summary>
+        /// Release the resources after send message
+        /// </summary>
+        void Release();
     }
 
-    public class Message : IMessage
+    public class Message : BaseMessage
     {
-        public Message(byte[] data) : this(new Data(new ReadOnlySequence<byte>(data)))
+        public Message(byte[] data) : base(new Data(new ReadOnlySequence<byte>(data)))
         {
         }
 
-        public Message(Data data)
+        public Message(Data data) : base(data)
+        {
+        }
+
+        public override void Release()
+        {
+            // We’re not doing anything, because in this implementation our memory isn’t from the pool.
+        }
+    }
+
+    public abstract class BaseMessage : IMessage
+    {
+        protected BaseMessage(Data data)
         {
             Data = data;
         }
@@ -92,6 +109,8 @@ namespace RabbitMQ.Stream.Client
             Data.Write(data);
             return new ReadOnlySequence<byte>(data);
         }
+
+        public abstract void Release();
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         // This wrapper was added to be used in async methods
