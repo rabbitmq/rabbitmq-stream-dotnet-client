@@ -509,7 +509,7 @@ RabbitMQ.Stream.Client.RawConsumer
 RabbitMQ.Stream.Client.RawConsumer.Dispose() -> void
 RabbitMQ.Stream.Client.RawConsumer.StoreOffset(ulong offset) -> System.Threading.Tasks.Task
 RabbitMQ.Stream.Client.RawConsumerConfig
-RabbitMQ.Stream.Client.RawConsumerConfig.MessageHandler.get -> System.Func<RabbitMQ.Stream.Client.RawConsumer, RabbitMQ.Stream.Client.MessageContext, RabbitMQ.Stream.Client.Message, System.Threading.Tasks.Task>
+RabbitMQ.Stream.Client.RawConsumerConfig.MessageHandler.get -> System.Func<RabbitMQ.Stream.Client.RawConsumer, RabbitMQ.Stream.Client.MessageContext, RabbitMQ.Stream.Client.IMessage, System.Threading.Tasks.Task>
 RabbitMQ.Stream.Client.RawConsumerConfig.MessageHandler.set -> void
 RabbitMQ.Stream.Client.RawConsumerConfig.OffsetSpec.get -> RabbitMQ.Stream.Client.IOffsetType
 RabbitMQ.Stream.Client.RawConsumerConfig.OffsetSpec.set -> void
@@ -537,7 +537,7 @@ RabbitMQ.Stream.Client.RawSuperStreamConsumer
 RabbitMQ.Stream.Client.RawSuperStreamConsumer.Dispose() -> void
 RabbitMQ.Stream.Client.RawSuperStreamConsumer.StoreOffset(ulong offset) -> System.Threading.Tasks.Task
 RabbitMQ.Stream.Client.RawSuperStreamConsumerConfig
-RabbitMQ.Stream.Client.RawSuperStreamConsumerConfig.MessageHandler.get -> System.Func<string, RabbitMQ.Stream.Client.RawConsumer, RabbitMQ.Stream.Client.MessageContext, RabbitMQ.Stream.Client.Message, System.Threading.Tasks.Task>
+RabbitMQ.Stream.Client.RawSuperStreamConsumerConfig.MessageHandler.get -> System.Func<string, RabbitMQ.Stream.Client.RawConsumer, RabbitMQ.Stream.Client.MessageContext, RabbitMQ.Stream.Client.IMessage, System.Threading.Tasks.Task>
 RabbitMQ.Stream.Client.RawSuperStreamConsumerConfig.MessageHandler.set -> void
 RabbitMQ.Stream.Client.RawSuperStreamConsumerConfig.OffsetSpec.get -> System.Collections.Concurrent.ConcurrentDictionary<string, RabbitMQ.Stream.Client.IOffsetType>
 RabbitMQ.Stream.Client.RawSuperStreamConsumerConfig.OffsetSpec.set -> void
@@ -584,7 +584,7 @@ RabbitMQ.Stream.Client.Reliable.ConsumerConfig.IsSingleActiveConsumer.get -> boo
 RabbitMQ.Stream.Client.Reliable.ConsumerConfig.IsSingleActiveConsumer.set -> void
 RabbitMQ.Stream.Client.Reliable.ConsumerConfig.IsSuperStream.get -> bool
 RabbitMQ.Stream.Client.Reliable.ConsumerConfig.IsSuperStream.set -> void
-RabbitMQ.Stream.Client.Reliable.ConsumerConfig.MessageHandler.get -> System.Func<string, RabbitMQ.Stream.Client.RawConsumer, RabbitMQ.Stream.Client.MessageContext, RabbitMQ.Stream.Client.Message, System.Threading.Tasks.Task>
+RabbitMQ.Stream.Client.Reliable.ConsumerConfig.MessageHandler.get -> System.Func<string, RabbitMQ.Stream.Client.RawConsumer, RabbitMQ.Stream.Client.MessageContext, RabbitMQ.Stream.Client.IMessage, System.Threading.Tasks.Task>
 RabbitMQ.Stream.Client.Reliable.ConsumerConfig.MessageHandler.set -> void
 RabbitMQ.Stream.Client.Reliable.ConsumerConfig.OffsetSpec.get -> RabbitMQ.Stream.Client.IOffsetType
 RabbitMQ.Stream.Client.Reliable.ConsumerConfig.OffsetSpec.set -> void
@@ -758,7 +758,7 @@ static RabbitMQ.Stream.Client.CompressionHelper.UnCompress(RabbitMQ.Stream.Clien
 static RabbitMQ.Stream.Client.LeaderLocator.ClientLocal.get -> RabbitMQ.Stream.Client.LeaderLocator
 static RabbitMQ.Stream.Client.LeaderLocator.LeastLeaders.get -> RabbitMQ.Stream.Client.LeaderLocator
 static RabbitMQ.Stream.Client.LeaderLocator.Random.get -> RabbitMQ.Stream.Client.LeaderLocator
-static RabbitMQ.Stream.Client.Message.From(ref System.Buffers.SequenceReader<byte> reader, uint len) -> RabbitMQ.Stream.Client.Message
+static RabbitMQ.Stream.Client.Message.From(ref System.Buffers.SequenceReader<byte> reader, uint len) -> RabbitMQ.Stream.Client.IMessage
 static RabbitMQ.Stream.Client.Reliable.Consumer.Create(RabbitMQ.Stream.Client.Reliable.ConsumerConfig consumerConfig, Microsoft.Extensions.Logging.ILogger<RabbitMQ.Stream.Client.Reliable.Consumer> logger = null) -> System.Threading.Tasks.Task<RabbitMQ.Stream.Client.Reliable.Consumer>
 static RabbitMQ.Stream.Client.Reliable.Producer.Create(RabbitMQ.Stream.Client.Reliable.ProducerConfig producerConfig, Microsoft.Extensions.Logging.ILogger<RabbitMQ.Stream.Client.Reliable.Producer> logger = null) -> System.Threading.Tasks.Task<RabbitMQ.Stream.Client.Reliable.Producer>
 static RabbitMQ.Stream.Client.StreamCompressionCodecs.GetCompressionCodec(RabbitMQ.Stream.Client.CompressionType compressionType) -> RabbitMQ.Stream.Client.ICompressionCodec

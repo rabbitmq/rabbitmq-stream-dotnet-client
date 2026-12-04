@@ -235,7 +235,7 @@ namespace Tests
                 }
             }
 
-            void AssertMessages(IReadOnlyList<Message> expected, IReadOnlyList<Message> actual)
+            void AssertMessages(IReadOnlyList<IMessage> expected, IReadOnlyList<IMessage> actual)
             {
                 for (var i = 0; i < 5; i++)
                 {
@@ -253,13 +253,13 @@ namespace Tests
                 }
             }
 
-            var testPassed = new TaskCompletionSource<List<Message>>();
+            var testPassed = new TaskCompletionSource<List<IMessage>>();
             var stream = Guid.NewGuid().ToString();
             var config = new StreamSystemConfig();
             var system = await StreamSystem.Create(config);
             await system.CreateStream(new StreamSpec(stream));
 
-            var receivedMessages = new List<Message>();
+            var receivedMessages = new List<IMessage>();
             var messagesInTheChunks = new Dictionary<ulong, uint>();
 
             var consumer = await system.CreateRawConsumer(
@@ -290,7 +290,7 @@ namespace Tests
             PumpMessages(messagesGzip, "Gzip");
             await rawProducer.Send(2, messagesGzip, CompressionType.Gzip);
 
-            new Utils<List<Message>>(testOutputHelper).WaitUntilTaskCompletes(testPassed);
+            new Utils<List<IMessage>>(testOutputHelper).WaitUntilTaskCompletes(testPassed);
 
             var result = await testPassed.Task;
             AssertMessages(messagesNone, result.FindAll(s =>
@@ -319,7 +319,7 @@ namespace Tests
             const string ByteString =
                 "Alan  Mathison Turing  ( 23 June 1912 – 7 June 1954 ) was an English  mathematician, computer scientist, logician, cryptanalyst,  philosopher, and theoretical biologist. Turing  was   highly  influential in the development of theoretical computer science.";
 
-            var testPassed = new TaskCompletionSource<Message>();
+            var testPassed = new TaskCompletionSource<IMessage>();
             var stream = Guid.NewGuid().ToString();
             var config = new StreamSystemConfig();
             var system = await StreamSystem.Create(config);
@@ -385,7 +385,7 @@ namespace Tests
             //wait for sent message to be delivered
 
             var result = await testPassed.Task;
-            new Utils<Message>(testOutputHelper).WaitUntilTaskCompletes(testPassed);
+            new Utils<IMessage>(testOutputHelper).WaitUntilTaskCompletes(testPassed);
             Assert.Equal(ChineseStringTest, Encoding.UTF8.GetString(result.Data.Contents.ToArray()));
             Assert.Equal("subject", result.Properties.Subject);
             Assert.Equal("to", result.Properties.To);
@@ -429,7 +429,7 @@ namespace Tests
             // Amqp091 interoperability 
             // We should be able to parse a message coming from an 
             // amqp 901 client
-            var testPassed = new TaskCompletionSource<Message>();
+            var testPassed = new TaskCompletionSource<IMessage>();
             var stream = Guid.NewGuid().ToString();
             var config = new StreamSystemConfig();
             var system = await StreamSystem.Create(config);
@@ -455,7 +455,7 @@ namespace Tests
                 "\"" + stream + "\"" +
                 ",\"payload\":\"HI\",\"payload_encoding\":\"string\"}";
             SystemUtils.HttpPost(jsonBody, "exchanges/%2f/amq.default/publish");
-            new Utils<Message>(testOutputHelper).WaitUntilTaskCompletes(testPassed);
+            new Utils<IMessage>(testOutputHelper).WaitUntilTaskCompletes(testPassed);
             var result = await testPassed.Task;
             Assert.Equal("HI", Encoding.Default.GetString(result.Data.Contents.ToArray()));
             Assert.Equal(stream, result.Annotations["x-routing-key"]);

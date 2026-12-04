@@ -135,7 +135,7 @@ RabbitMQ.Stream.Client.ConsumerEvents.DeliverHandler.get -> System.Func<RabbitMQ
 RabbitMQ.Stream.Client.ConsumerFilter
 RabbitMQ.Stream.Client.ConsumerFilter.MatchUnfiltered.get -> bool
 RabbitMQ.Stream.Client.ConsumerFilter.MatchUnfiltered.set -> void
-RabbitMQ.Stream.Client.ConsumerFilter.PostFilter.get -> System.Func<RabbitMQ.Stream.Client.Message, bool>
+RabbitMQ.Stream.Client.ConsumerFilter.PostFilter.get -> System.Func<RabbitMQ.Stream.Client.IMessage, bool>
 RabbitMQ.Stream.Client.ConsumerFilter.PostFilter.set -> void
 RabbitMQ.Stream.Client.ConsumerFilter.Values.get -> System.Collections.Generic.List<string>
 RabbitMQ.Stream.Client.ConsumerFilter.Values.set -> void
@@ -227,6 +227,17 @@ RabbitMQ.Stream.Client.ILookupLocatorStrategy
 RabbitMQ.Stream.Client.ILookupLocatorStrategy.Delay.get -> System.TimeSpan
 RabbitMQ.Stream.Client.ILookupLocatorStrategy.MaxAttempts.get -> int
 RabbitMQ.Stream.Client.ILookupLocatorStrategy.MaxAttempts.init -> void
+RabbitMQ.Stream.Client.IMessage
+RabbitMQ.Stream.Client.IMessage.AmqpValue.get -> object
+RabbitMQ.Stream.Client.IMessage.Annotations.get -> RabbitMQ.Stream.Client.AMQP.Annotations
+RabbitMQ.Stream.Client.IMessage.ApplicationProperties.get -> RabbitMQ.Stream.Client.AMQP.ApplicationProperties
+RabbitMQ.Stream.Client.IMessage.ApplicationProperties.set -> void
+RabbitMQ.Stream.Client.IMessage.Data.get -> RabbitMQ.Stream.Client.AMQP.Data
+RabbitMQ.Stream.Client.IMessage.MessageHeader.get -> RabbitMQ.Stream.Client.AMQP.Header
+RabbitMQ.Stream.Client.IMessage.Properties.get -> RabbitMQ.Stream.Client.AMQP.Properties
+RabbitMQ.Stream.Client.IMessage.Properties.set -> void
+RabbitMQ.Stream.Client.IMessage.Size.get -> int
+RabbitMQ.Stream.Client.IMessage.Write(System.Span<byte> span) -> int
 RabbitMQ.Stream.Client.Info
 RabbitMQ.Stream.Client.Info.Identifier.get -> string
 RabbitMQ.Stream.Client.Info.Info(string stream, string identifier, System.Collections.Generic.List<string> partitions) -> void
@@ -446,7 +457,7 @@ RabbitMQ.Stream.Client.UnsupportedOperationException.UnsupportedOperationExcepti
 RabbitMQ.Stream.Client.UpdateSecretFailureException
 RabbitMQ.Stream.Client.UpdateSecretFailureException.UpdateSecretFailureException(string s) -> void
 static RabbitMQ.Stream.Client.Connection.Create(System.Net.EndPoint endpoint, System.Func<System.Memory<byte>, System.Threading.Tasks.Task> commandCallback, System.Func<string, System.Threading.Tasks.Task> closedCallBack, RabbitMQ.Stream.Client.SslOption sslOption, Microsoft.Extensions.Logging.ILogger logger, RabbitMQ.Stream.Client.SocketOptions socketOptions = null) -> System.Threading.Tasks.Task<RabbitMQ.Stream.Client.Connection>
-static RabbitMQ.Stream.Client.Message.From(ref System.Buffers.ReadOnlySequence<byte> seq, uint len) -> RabbitMQ.Stream.Client.Message
+static RabbitMQ.Stream.Client.Message.From(ref System.Buffers.ReadOnlySequence<byte> seq, uint len) -> RabbitMQ.Stream.Client.IMessage
 static RabbitMQ.Stream.Client.RawConsumer.Create(RabbitMQ.Stream.Client.ClientParameters clientParameters, RabbitMQ.Stream.Client.RawConsumerConfig config, RabbitMQ.Stream.Client.StreamInfo metaStreamInfo, Microsoft.Extensions.Logging.ILogger logger = null) -> System.Threading.Tasks.Task<RabbitMQ.Stream.Client.IConsumer>
 static RabbitMQ.Stream.Client.RawProducer.Create(RabbitMQ.Stream.Client.ClientParameters clientParameters, RabbitMQ.Stream.Client.RawProducerConfig config, RabbitMQ.Stream.Client.StreamInfo metaStreamInfo, Microsoft.Extensions.Logging.ILogger logger = null) -> System.Threading.Tasks.Task<RabbitMQ.Stream.Client.IProducer>
 static RabbitMQ.Stream.Client.RawSuperStreamConsumer.Create(RabbitMQ.Stream.Client.RawSuperStreamConsumerConfig rawSuperStreamConsumerConfig, System.Collections.Generic.IDictionary<string, RabbitMQ.Stream.Client.StreamInfo> streamInfos, RabbitMQ.Stream.Client.ClientParameters clientParameters, Microsoft.Extensions.Logging.ILogger logger = null) -> RabbitMQ.Stream.Client.ISuperStreamConsumer

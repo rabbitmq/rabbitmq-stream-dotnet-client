@@ -225,7 +225,7 @@ namespace Tests
             await client.CreateStream(stream, new Dictionary<string, string>());
             const int InitialCredit = 1;
             var offsetType = new OffsetTypeFirst();
-            var messages = new List<Message>();
+            var messages = new List<IMessage>();
 
             Task DeliverHandler(Deliver deliver)
             {

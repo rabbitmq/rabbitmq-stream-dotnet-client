@@ -494,7 +494,7 @@ namespace Tests
             await rawProducer.Send(PublishingId, msg);
             new Utils<bool>(testOutputHelper).WaitUntilTaskCompletes(testPassed);
 
-            var testMessageConsumer = new TaskCompletionSource<Message>();
+            var testMessageConsumer = new TaskCompletionSource<IMessage>();
 
             var consumer = await system.CreateRawConsumer(new RawConsumerConfig(stream)
             {
@@ -508,7 +508,7 @@ namespace Tests
                 }
             });
 
-            new Utils<Message>(testOutputHelper).WaitUntilTaskCompletes(testMessageConsumer);
+            new Utils<IMessage>(testOutputHelper).WaitUntilTaskCompletes(testMessageConsumer);
             // at this point the data length _must_ be the same
             var result = await testMessageConsumer.Task;
             Assert.Equal(@event.Length, result.Data.Contents.Length);
