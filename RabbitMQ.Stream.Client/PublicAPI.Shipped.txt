@@ -372,6 +372,10 @@ RabbitMQ.Stream.Client.Message
 RabbitMQ.Stream.Client.Message.Message(byte[] data) -> void
 RabbitMQ.Stream.Client.Message.Message(RabbitMQ.Stream.Client.AMQP.Data data) -> void
 override RabbitMQ.Stream.Client.Message.Release() -> void
+RabbitMQ.Stream.Client.MessageMemory
+RabbitMQ.Stream.Client.MessageMemory.MessageMemory(System.Buffers.IMemoryOwner<byte> memory, int size) -> void
+RabbitMQ.Stream.Client.MessageMemory.MessageMemory(RabbitMQ.Stream.Client.AMQP.Data data) -> void
+override RabbitMQ.Stream.Client.MessageMemory.Release() -> void
 RabbitMQ.Stream.Client.BaseMessage
 RabbitMQ.Stream.Client.BaseMessage.BaseMessage(RabbitMQ.Stream.Client.AMQP.Data data) -> void
 RabbitMQ.Stream.Client.BaseMessage.AmqpValue.get -> object

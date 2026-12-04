@@ -54,6 +54,28 @@ namespace RabbitMQ.Stream.Client
         }
     }
 
+    public class MessageMemory : BaseMessage
+    {
+        private IMemoryOwner<byte> memory;
+
+        public MessageMemory(IMemoryOwner<byte> memory, int size) : base(new Data(new ReadOnlySequence<byte>(memory.Memory.Slice(0, size))))
+        {
+        }
+
+        public MessageMemory(Data data) : base(data)
+        {
+        }
+
+        public override void Release()
+        {
+            if (memory != null)
+            {
+                memory.Dispose();
+                memory = null;
+            }
+        }
+    }
+
     public abstract class BaseMessage : IMessage
     {
         protected BaseMessage(Data data)
