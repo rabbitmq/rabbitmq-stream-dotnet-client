@@ -60,6 +60,7 @@ namespace RabbitMQ.Stream.Client
 
         public MessageMemory(IMemoryOwner<byte> memory, int size) : base(new Data(new ReadOnlySequence<byte>(memory.Memory.Slice(0, size))))
         {
+            this.memory = memory;
         }
 
         public MessageMemory(Data data) : base(data)
