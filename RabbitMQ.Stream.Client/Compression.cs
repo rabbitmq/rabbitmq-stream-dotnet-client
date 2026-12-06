@@ -11,7 +11,9 @@ using System.Linq;
 
 namespace RabbitMQ.Stream.Client
 {
-    // Compression Type for sub-entry publish
+    /// <summary>
+    /// Compression Type for sub-entry publish
+    /// </summary>
     public enum CompressionType : byte
     {
         // builtin compression
@@ -25,11 +27,13 @@ namespace RabbitMQ.Stream.Client
         Zstd = 4,
     }
 
-    // Interface for Compress/unCompress the messages
-    // used by SubEntryPublish to publish the messages
+    /// <summary>
+    /// Interface for Compress/unCompress the messages.
+    /// Used by SubEntryPublish to publish the messages
+    /// </summary>
     public interface ICompressionCodec
     {
-        void Compress(List<Message> messages);
+        void Compress(List<Message> messages, CompressionLevel compressionLevel);
         int Write(Span<byte> span);
         int CompressedSize { get; }
         int UnCompressedSize { get; }
@@ -45,7 +49,7 @@ namespace RabbitMQ.Stream.Client
     {
         private List<Message> messages;
 
-        public void Compress(List<Message> messages)
+        public void Compress(List<Message> messages, CompressionLevel compressionLevel)
         {
             this.messages = messages ?? throw new ArgumentNullException(nameof(messages));
             UnCompressedSize = messages.Sum(msg => 4 + msg.Size);
@@ -81,26 +85,34 @@ namespace RabbitMQ.Stream.Client
     {
         private ReadOnlySequence<byte> compressedReadOnlySequence;
 
-        public void Compress(List<Message> messages)
+        public void Compress(List<Message> messages, CompressionLevel compressionLevel)
         {
             MessagesCount = messages.Count;
             UnCompressedSize = messages.Sum(msg => 4 + msg.Size);
-            var span = new Span<byte>(new byte[UnCompressedSize]);
-            var offset = 0;
-            foreach (var msg in messages)
-            {
-                offset += WireFormatting.WriteUInt32(span.Slice(offset), (uint)msg.Size);
-                offset += msg.Write(span.Slice(offset));
-            }
 
+            var tempArray = ArrayPool<byte>.Shared.Rent(UnCompressedSize);
             using var compressedMemory = new MemoryStream();
-            using (var gZipStream =
-                   new GZipStream(compressedMemory, CompressionMode.Compress))
+            try
             {
-                gZipStream.Write(span);
-            }
+                var offset = 0;
+                var uncompressedData = tempArray.AsSpan(0, UnCompressedSize);
+                foreach (var msg in messages)
+                {
+                    offset += WireFormatting.WriteUInt32(uncompressedData.Slice(offset), (uint)msg.Size);
+                    offset += msg.Write(uncompressedData.Slice(offset));
+                }
 
-            compressedReadOnlySequence = new ReadOnlySequence<byte>(compressedMemory.ToArray());
+                using (var gZipStream = new GZipStream(compressedMemory, compressionLevel))
+                {
+                    gZipStream.Write(uncompressedData);
+                }
+
+                compressedReadOnlySequence = new ReadOnlySequence<byte>(compressedMemory.ToArray());
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(tempArray);
+            }
         }
 
         public int Write(Span<byte> span)
@@ -157,27 +169,26 @@ namespace RabbitMQ.Stream.Client
 
         public static ICompressionCodec GetCompressionCodec(CompressionType compressionType)
         {
-            if (!AvailableCompressCodecs.ContainsKey(compressionType))
+            if (!AvailableCompressCodecs.TryGetValue(compressionType, out var codecType))
             {
                 throw new CodecNotFoundException($"codec for {compressionType} not found");
             }
 
-            return (ICompressionCodec)Activator.CreateInstance(AvailableCompressCodecs[compressionType]);
+            return (ICompressionCodec)Activator.CreateInstance(codecType);
         }
     }
 
     public static class CompressionHelper
     {
-        public static ICompressionCodec Compress(List<Message> messages, CompressionType compressionType)
+        public static ICompressionCodec Compress(List<Message> messages, CompressionType compressionType, CompressionLevel compressionLevel = CompressionLevel.Optimal)
         {
             if (messages.Count > ushort.MaxValue)
             {
                 throw new OutOfBoundsException($"List out of limits: 0-{ushort.MaxValue}");
             }
 
-            var codec
-                = StreamCompressionCodecs.GetCompressionCodec(compressionType);
-            codec.Compress(messages);
+            var codec = StreamCompressionCodecs.GetCompressionCodec(compressionType);
+            codec.Compress(messages, compressionLevel);
             return codec;
         }
 
