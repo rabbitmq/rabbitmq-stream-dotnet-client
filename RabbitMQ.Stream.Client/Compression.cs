@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace RabbitMQ.Stream.Client
 {
@@ -52,7 +53,13 @@ namespace RabbitMQ.Stream.Client
         public void Compress(List<Message> messages, CompressionLevel compressionLevel)
         {
             this.messages = messages ?? throw new ArgumentNullException(nameof(messages));
-            UnCompressedSize = messages.Sum(msg => 4 + msg.Size);
+            var unCompressedSize = 0;
+            foreach (var msg in messages)
+            {
+                unCompressedSize += 4 + msg.Size;
+            }
+
+            UnCompressedSize = unCompressedSize;
             // since the buffer is not compressed CompressedSize is ==UnCompressedSize 
             CompressedSize = UnCompressedSize;
         }
@@ -87,8 +94,15 @@ namespace RabbitMQ.Stream.Client
 
         public void Compress(List<Message> messages, CompressionLevel compressionLevel)
         {
-            MessagesCount = messages.Count;
-            UnCompressedSize = messages.Sum(msg => 4 + msg.Size);
+            var messagesSpan = CollectionsMarshal.AsSpan(messages);
+            var unCompressedSize = 0;
+            MessagesCount = messagesSpan.Length;
+            foreach (var msg in messagesSpan)
+            {
+                unCompressedSize += 4 + msg.Size;
+            }
+
+            UnCompressedSize = unCompressedSize;
 
             var tempArray = ArrayPool<byte>.Shared.Rent(UnCompressedSize);
             using var compressedMemory = new MemoryStream();
@@ -96,7 +110,7 @@ namespace RabbitMQ.Stream.Client
             {
                 var offset = 0;
                 var uncompressedData = tempArray.AsSpan(0, UnCompressedSize);
-                foreach (var msg in messages)
+                foreach (var msg in messagesSpan)
                 {
                     offset += WireFormatting.WriteUInt32(uncompressedData.Slice(offset), (uint)msg.Size);
                     offset += msg.Write(uncompressedData.Slice(offset));
@@ -107,7 +121,7 @@ namespace RabbitMQ.Stream.Client
                     gZipStream.Write(uncompressedData);
                 }
 
-                compressedReadOnlySequence = new ReadOnlySequence<byte>(compressedMemory.ToArray());
+                compressedReadOnlySequence = new ReadOnlySequence<byte>(compressedMemory.GetBuffer(), 0, (int)compressedMemory.Length);
             }
             finally
             {
