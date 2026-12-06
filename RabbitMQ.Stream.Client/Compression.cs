@@ -116,12 +116,17 @@ namespace RabbitMQ.Stream.Client
                     offset += msg.Write(uncompressedData.Slice(offset));
                 }
 
-                using (var gZipStream = new GZipStream(compressedMemory, compressionLevel))
+                using (var gZipStream = new GZipStream(compressedMemory, compressionLevel, true))
                 {
                     gZipStream.Write(uncompressedData);
                 }
 
-                compressedReadOnlySequence = new ReadOnlySequence<byte>(compressedMemory.GetBuffer(), 0, (int)compressedMemory.Length);
+                if (!compressedMemory.TryGetBuffer(out var compressedBuffer))
+                {
+                    throw new Exception("Unforeseen behavior error. It is expected that the internal buffer is available.");
+                }
+
+                compressedReadOnlySequence = new ReadOnlySequence<byte>(compressedBuffer.Array, compressedBuffer.Offset, compressedBuffer.Count);
             }
             finally
             {
