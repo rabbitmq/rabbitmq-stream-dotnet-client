@@ -304,6 +304,36 @@ public class SuperStreamProducerTests
     }
 
     [Fact]
+    public async Task KeyRoutingQueriesNewKeysAfterTheLocatorConnectionIsClosed()
+    {
+        var locatorName = $"locator_{Guid.NewGuid()}";
+        var system = await StreamSystem.Create(new StreamSystemConfig() { ClientProvidedName = locatorName });
+        var superStreamName = $"KeyRoutingAfterLocatorClosed_super_stream_{Guid.NewGuid()}";
+        await system.CreateSuperStream(new PartitionsSuperStreamSpec(superStreamName, 3));
+        var streamProducer =
+            await system.CreateRawSuperStreamProducer(new RawSuperStreamProducerConfig(superStreamName)
+            {
+                Routing = message => message.Properties.MessageId.ToString(),
+                RoutingStrategyType = RoutingStrategyType.Key
+            });
+
+        await SystemUtils.WaitUntilAsync(async () => await SystemUtils.HttpKillConnections(locatorName) == 1);
+        await SystemUtils.WaitAsync();
+
+        // the key is not cached yet, so the producer has to query the route through the locator
+        await streamProducer.Send(1, new Message(Encoding.Default.GetBytes("hello"))
+        {
+            Properties = new Properties() { MessageId = "1" }
+        });
+
+        await SystemUtils.WaitUntilAsync(() => SystemUtils.HttpGetQMsgCount($"{superStreamName}-1") == 1);
+
+        Assert.True(await streamProducer.Close() == ResponseCode.Ok);
+        await system.DeleteSuperStream(superStreamName);
+        await system.Close();
+    }
+
+    [Fact]
     public async Task SendMessageWithProducerToSuperStreamWithKeyStrategy()
     {
         // Simple send message to super stream
