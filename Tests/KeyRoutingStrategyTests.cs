@@ -24,7 +24,9 @@ public class KeyRoutingStrategyTests
         var message = new Message(new byte[] { 1 });
         var partitions = new List<string> { "invoices-italy" };
 
-        Assert.Null(await strategy.Route(message, partitions));
+        var ex = await Assert.ThrowsAsync<QueryException>(async () =>
+            await strategy.Route(message, partitions));
+        Assert.Contains(ResponseCode.StreamNotAvailable.ToString(), ex.Message);
         Assert.Equal(partitions, await strategy.Route(message, partitions));
         // the successful answer is cached: a third query would find the queue empty
         Assert.Equal(partitions, await strategy.Route(message, partitions));

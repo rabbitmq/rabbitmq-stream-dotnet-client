@@ -457,11 +457,12 @@ public class KeyRoutingStrategy : IRoutingStrategy
         }
 
         var c = await _routingKeyQFunc(_superStream, key).ConfigureAwait(false);
-        // a failed query has no streams: don't cache it, so the next message asks the broker again
-        if (c.ResponseCode == ResponseCode.Ok)
+        if (c.ResponseCode != ResponseCode.Ok)
         {
-            _cacheStream[key] = c.Streams;
+            throw new QueryException($"route query failed code: {c.ResponseCode}");
         }
+
+        _cacheStream[key] = c.Streams;
 
         return (from resultStream in c.Streams
                 where partitions.Contains(resultStream)
