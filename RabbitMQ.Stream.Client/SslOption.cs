@@ -2,6 +2,7 @@
 // 2.0, and the Mozilla Public License, version 2.0.
 // Copyright (c) 2017-2023 Broadcom. All Rights Reserved. The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
 
+using System;
 using System.Net.Security;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
@@ -107,8 +108,51 @@ namespace RabbitMQ.Stream.Client
         /// <remarks>
         /// Uses the built-in .NET TLS implementation machinery for checking a certificate against
         /// certificate revocation lists.
+        /// Ignored when <see cref="CertificateChainPolicy"/> is set: in that case
+        /// <see cref="X509ChainPolicy.RevocationMode"/> is used.
         /// </remarks>
         public bool CheckCertificateRevocation { get; set; }
+
+        /// <summary>
+        /// An optional <see cref="X509ChainPolicy"/> used by the TLS stack to build and validate
+        /// the peer's (server's) certificate chain.
+        /// When set, it is passed to <see cref="SslClientAuthenticationOptions.CertificateChainPolicy"/>.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// The main use case is to set <see cref="X509ChainPolicy.DisableCertificateDownloads"/> to <c>true</c>
+        /// so the client does not perform any outbound HTTP request (AIA <c>caIssuers</c>, CRL distribution points)
+        /// to URLs taken from a certificate presented by a not-yet-validated peer. The chain is built
+        /// <b>before</b> <see cref="CertificateValidationCallback"/> is invoked, so without this option such
+        /// requests happen even when the callback later rejects the certificate.
+        /// It can also carry a custom trust store (<see cref="X509ChainPolicy.CustomTrustStore"/> together with
+        /// <see cref="X509ChainPolicy.TrustMode"/>) to pin the trust anchors used by the connection.
+        /// </para>
+        /// <para>
+        /// When this property is set, <see cref="CheckCertificateRevocation"/> is ignored:
+        /// the revocation behaviour comes from <see cref="X509ChainPolicy.RevocationMode"/>.
+        /// </para>
+        /// <para>
+        /// The same instance is used by every TLS handshake performed with this <see cref="SslOption"/>,
+        /// including the handshakes of the connections opened on reconnection. The TLS stack copies it at
+        /// each handshake, so a change made to the instance is picked up by the following connections only.
+        /// Use <see cref="ConfigureSslClientAuthenticationOptions"/> to build a fresh policy per handshake.
+        /// </para>
+        /// </remarks>
+        public X509ChainPolicy CertificateChainPolicy { get; set; }
+
+        /// <summary>
+        /// An optional callback invoked just before each TLS handshake, with the
+        /// <see cref="SslClientAuthenticationOptions"/> built from this <see cref="SslOption"/>.
+        /// It can change or replace any of the values, including the ones set from the other properties of
+        /// this class, giving full control over the client side of the handshake
+        /// (ALPN protocols, cipher suites policy, chain policy, client certificate context, and so on).
+        /// </summary>
+        /// <remarks>
+        /// The callback is invoked once per handshake, so it is also the place to create a per-connection
+        /// <see cref="X509ChainPolicy"/>. It must not block.
+        /// </remarks>
+        public Action<SslClientAuthenticationOptions> ConfigureSslClientAuthenticationOptions { get; set; }
 
         /// <summary>
         /// Controls if TLS should indeed be used. Set to false to disable TLS

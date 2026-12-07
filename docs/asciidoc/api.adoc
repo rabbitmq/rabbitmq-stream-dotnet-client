@@ -99,6 +99,38 @@ include::{test-examples}/StreamSystemUsage.cs[tag=create-tls-trust]
 
 <1> Trust all server certificates
 
+[[tls-chain-policy]]
+.Controlling how the server certificate chain is validated
+[source,c#,indent=0]
+--------
+include::{test-examples}/StreamSystemUsage.cs[tag=create-tls-chain-policy]
+--------
+
+<1> The chain policy used to build and validate the server certificate chain
+<2> Do not download anything to build the chain
+<3> Do not check the revocation lists
+
+The TLS stack builds the chain of the certificate presented by the server *before* the
+`CertificateValidationCallback` is invoked.
+With the default chain policy, this can make the client send HTTP requests to the URLs found in that
+certificate (AIA `caIssuers`, CRL distribution points), even when the callback rejects it afterwards.
+Setting `DisableCertificateDownloads` to `true` avoids those requests, which also removes handshake
+delays on networks without internet access.
+The same policy can carry the trust anchors of the application, with
+`TrustMode = X509ChainTrustMode.CustomRootTrust` and `CustomTrustStore`.
+
+Note: when `CertificateChainPolicy` is set, `CheckCertificateRevocation` is ignored and the revocation
+behaviour comes from `X509ChainPolicy.RevocationMode`.
+
+.Configuring the whole TLS client handshake
+[source,c#,indent=0]
+--------
+include::{test-examples}/StreamSystemUsage.cs[tag=create-tls-client-authentication-options]
+--------
+
+<1> Called before each handshake with the options built from the other `SslOption` values
+<2> Any value can be changed, here a chain policy created for this connection
+
 ===== Configuring the Stream System
 
 The following table sums up the main settings to create an `StreamSystem` using the `StreamSystemConfig`:

@@ -4,6 +4,8 @@
 
 using System.Net;
 using System.Net.Security;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 using RabbitMQ.Stream.Client;
 
 namespace Documentation;
@@ -132,6 +134,59 @@ public class StreamSystemUsage
         await streamSystem.Close().ConfigureAwait(false); 
     }
     // end::create-tls-trust[]
+
+
+    // tag::create-tls-chain-policy[]
+    private static async Task CreateTlsChainPolicy()
+    {
+        var streamSystem = await StreamSystem.Create(
+            new StreamSystemConfig()
+            {
+                UserName = "guest",
+                Password = "guest",
+                Ssl = new SslOption()
+                {
+                    Enabled = true,
+                    ServerName = "rabbitmq-stream",
+                    CertificateChainPolicy = new X509ChainPolicy // <1>
+                    {
+                        DisableCertificateDownloads = true, // <2>
+                        RevocationMode = X509RevocationMode.NoCheck, // <3>
+                    }
+                }
+            }
+        ).ConfigureAwait(false);
+        await streamSystem.Close().ConfigureAwait(false);
+    }
+    // end::create-tls-chain-policy[]
+
+
+    // tag::create-tls-client-authentication-options[]
+    private static async Task CreateTlsClientAuthenticationOptions()
+    {
+        var streamSystem = await StreamSystem.Create(
+            new StreamSystemConfig()
+            {
+                UserName = "guest",
+                Password = "guest",
+                Ssl = new SslOption()
+                {
+                    Enabled = true,
+                    ServerName = "rabbitmq-stream",
+                    ConfigureSslClientAuthenticationOptions = options => // <1>
+                    {
+                        options.EnabledSslProtocols = SslProtocols.Tls13;
+                        options.CertificateChainPolicy = new X509ChainPolicy // <2>
+                        {
+                            DisableCertificateDownloads = true, RevocationMode = X509RevocationMode.NoCheck,
+                        };
+                    }
+                }
+            }
+        ).ConfigureAwait(false);
+        await streamSystem.Close().ConfigureAwait(false);
+    }
+    // end::create-tls-client-authentication-options[]
 
 
     // tag::create-address-resolver[]

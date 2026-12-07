@@ -6,6 +6,7 @@ using System;
 using System.Net.Security;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
+using System.Threading;
 
 namespace RabbitMQ.Stream.Client
 {
@@ -34,19 +35,18 @@ namespace RabbitMQ.Stream.Client
         /// </summary>
         public static System.IO.Stream TcpUpgrade(System.IO.Stream tcpStream, SslOption options)
         {
-            var helper = new SslHelper(options);
-            var remoteCertValidator =
-                options.CertificateValidationCallback ?? helper.CertificateValidationCallback;
-            var localCertSelector =
-                options.CertificateSelectionCallback ?? helper.CertificateSelectionCallback;
-
-            var sslStream = new SslStream(tcpStream, false, remoteCertValidator, localCertSelector);
+            // The callbacks are passed through SslClientAuthenticationOptions and not through the
+            // SslStream constructor: SslStream does not allow the same callback to be set in both places.
+            // Setting them here lets SslOption.ConfigureSslClientAuthenticationOptions override them.
+            var sslStream = new SslStream(tcpStream, false);
             try
             {
                 var TryAuthenticating = (SslOption opts) =>
                 {
-                    sslStream.AuthenticateAsClientAsync(opts.ServerName, opts.Certs, opts.Version,
-                        opts.CheckCertificateRevocation).GetAwaiter().GetResult();
+                    sslStream
+                        .AuthenticateAsClientAsync(CreateSslClientAuthenticationOptions(opts),
+                            CancellationToken.None)
+                        .GetAwaiter().GetResult();
                 };
                 try
                 {
@@ -68,6 +68,34 @@ namespace RabbitMQ.Stream.Client
             }
 
             return sslStream;
+        }
+
+        /// <summary>
+        /// Builds the <see cref="SslClientAuthenticationOptions"/> used for the handshake from an <see cref="SslOption"/>.
+        /// <see cref="SslOption.ConfigureSslClientAuthenticationOptions"/> is applied last, so the user callback
+        /// can override every value computed here.
+        /// </summary>
+        internal static SslClientAuthenticationOptions CreateSslClientAuthenticationOptions(SslOption options)
+        {
+            var helper = new SslHelper(options);
+            var sslClientAuthenticationOptions = new SslClientAuthenticationOptions
+            {
+                TargetHost = options.ServerName,
+                ClientCertificates = options.Certs,
+                EnabledSslProtocols = options.Version,
+                CertificateRevocationCheckMode = options.CheckCertificateRevocation
+                    ? X509RevocationMode.Online
+                    : X509RevocationMode.NoCheck,
+                RemoteCertificateValidationCallback =
+                    options.CertificateValidationCallback ?? helper.CertificateValidationCallback,
+                LocalCertificateSelectionCallback =
+                    options.CertificateSelectionCallback ?? helper.CertificateSelectionCallback,
+                // when null the platform default chain policy is used, as before
+                CertificateChainPolicy = options.CertificateChainPolicy,
+            };
+
+            options.ConfigureSslClientAuthenticationOptions?.Invoke(sslClientAuthenticationOptions);
+            return sslClientAuthenticationOptions;
         }
 
         private X509Certificate CertificateSelectionCallback(object sender, string targetHost,
