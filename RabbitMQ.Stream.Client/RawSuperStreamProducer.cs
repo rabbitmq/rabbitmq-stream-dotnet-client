@@ -457,7 +457,13 @@ public class KeyRoutingStrategy : IRoutingStrategy
         }
 
         var c = await _routingKeyQFunc(_superStream, key).ConfigureAwait(false);
+        if (c.ResponseCode != ResponseCode.Ok)
+        {
+            throw new QueryException($"route query failed code: {c.ResponseCode}");
+        }
+
         _cacheStream[key] = c.Streams;
+
         return (from resultStream in c.Streams
                 where partitions.Contains(resultStream)
                 select new List<string>() { resultStream }).FirstOrDefault();
