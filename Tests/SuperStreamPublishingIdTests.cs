@@ -59,9 +59,9 @@ public class SuperStreamPublishingIdTests
     {
         public Task<ulong> GetLastPublishingId() => publishingId;
 
-        public ValueTask Send(ulong id, Message message) => throw new NotSupportedException();
-        public ValueTask Send(List<(ulong, Message)> messages) => throw new NotSupportedException();
-        public ValueTask Send(ulong id, List<Message> messages, CompressionType compressionType) =>
+        public ValueTask Send(ulong id, IMessage message) => throw new NotSupportedException();
+        public ValueTask Send(List<(ulong, IMessage)> messages) => throw new NotSupportedException();
+        public ValueTask Send(ulong id, List<IMessage> messages, CompressionType compressionType) =>
             throw new NotSupportedException();
 
         public Task<ResponseCode> Close() => throw new NotSupportedException();

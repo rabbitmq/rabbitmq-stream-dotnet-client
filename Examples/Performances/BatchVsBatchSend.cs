@@ -1,4 +1,4 @@
-// This source code is dual-licensed under the Apache License, version
+﻿// This source code is dual-licensed under the Apache License, version
 // 2.0, and the Mozilla Public License, version 2.0.
 // Copyright (c) 2017-2023 Broadcom. All Rights Reserved. The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
 
@@ -110,7 +110,7 @@ public class BatchVsBatchSend
             }
         });
 
-        var messages = new List<Message>();
+        var messages = new List<IMessage>();
 
         var start = DateTime.Now;
         for (ulong i = 1; i <= TotalMessages; i++)
@@ -188,7 +188,7 @@ public class BatchVsBatchSend
                 }
             }
         });
-        var messages = new List<(ulong, Message)>();
+        var messages = new List<(ulong, IMessage)>();
         var start = DateTime.Now;
         for (ulong i = 1; i <= TotalMessages; i++)
         {

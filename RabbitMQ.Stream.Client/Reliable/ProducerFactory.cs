@@ -8,13 +8,12 @@ using Microsoft.Extensions.Logging;
 
 namespace RabbitMQ.Stream.Client.Reliable;
 
-// <summary>
-// ProducerFactory is a middleware component that creates a producer for a given configuration.
-// There are two possible producers:
-// - standard producer 
-// - super stream producer
-// </summary>
-
+/// <summary>
+/// ProducerFactory is a middleware component that creates a producer for a given configuration.
+/// There are two possible producers:
+/// - standard producer 
+/// - super stream producer
+/// </summary>
 public abstract class ProducerFactory : ReliableBase
 {
     protected IProducer _producer;

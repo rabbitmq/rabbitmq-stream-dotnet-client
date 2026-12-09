@@ -155,7 +155,7 @@ namespace Tests
             Assert.Equal(ResponseCode.Ok, delStream.ResponseCode);
 
             var msgData = new Message(Encoding.UTF8.GetBytes("hi"));
-            await client.Publish(new Publish(publisherId, new List<(ulong, Message)> { (100, msgData) }));
+            await client.Publish(new Publish(publisherId, new List<(ulong, IMessage)> { (100, msgData) }));
 
             new Utils<bool>(testOutputHelper).WaitUntilTaskCompletes(testPassed);
 
@@ -196,7 +196,7 @@ namespace Tests
             {
                 var msgData = new Message(Encoding.UTF8.GetBytes(
                     "asdfasdfasdfasdfljasdlfjasdlkfjalsdkfjlasdkjfalsdkjflaskdjflasdjkflkasdjflasdjflaksdjflsakdjflsakdjflasdkjflasdjflaksfdhi"));
-                await client.Publish(new Publish(publisherId, new List<(ulong, Message)> { (i, msgData) }));
+                await client.Publish(new Publish(publisherId, new List<(ulong, IMessage)> { (i, msgData) }));
                 if ((int)i - numConfirmed > 1000)
                 {
                     await Task.Delay(TimeSpan.FromMilliseconds(10));
@@ -225,7 +225,7 @@ namespace Tests
             await client.CreateStream(stream, new Dictionary<string, string>());
             const int InitialCredit = 1;
             var offsetType = new OffsetTypeFirst();
-            var messages = new List<Message>();
+            var messages = new List<IMessage>();
 
             Task DeliverHandler(Deliver deliver)
             {
@@ -251,7 +251,7 @@ namespace Tests
             var publisherRef = Guid.NewGuid().ToString();
             var (publisherId, declarePubResp) = await client.DeclarePublisher(publisherRef, stream, _ => { }, _ => { });
             await client.Publish(new Publish(publisherId,
-                new List<(ulong, Message)>
+                new List<(ulong, IMessage)>
                 {
                     (0, new Message(Encoding.UTF8.GetBytes("hi"))), (1, new Message(Encoding.UTF8.GetBytes("hi")))
                 }));
@@ -316,7 +316,7 @@ namespace Tests
             for (ulong i = 0; i < 10; i++)
             {
                 await client.Publish(new Publish(publisherId,
-                    new List<(ulong, Message)> { (i, new Message(Encoding.UTF8.GetBytes("hi"))) }));
+                    new List<(ulong, IMessage)> { (i, new Message(Encoding.UTF8.GetBytes("hi"))) }));
             }
 
             var deletePublisher = await client.DeletePublisher(publisherId);
@@ -380,7 +380,7 @@ namespace Tests
             var publisherRef = Guid.NewGuid().ToString();
             var (publisherId, declarePubResp) = await client.DeclarePublisher(publisherRef, stream, _ => { }, _ => { });
             await client.Publish(new Publish(publisherId,
-                new List<(ulong, Message)> { (0, new Message(Array.Empty<byte>())) }));
+                new List<(ulong, IMessage)> { (0, new Message(Array.Empty<byte>())) }));
             new Utils<Deliver>(testOutputHelper).WaitUntilTaskCompletes(testPassed, false);
 
             //We have not credited yet
@@ -419,7 +419,7 @@ namespace Tests
             var publisherRef = Guid.NewGuid().ToString();
             var (publisherId, _) = await client.DeclarePublisher(publisherRef, stream, _ => { }, _ => { });
             await client.Publish(new Publish(publisherId,
-                new List<(ulong, Message)> { (0, new Message(Array.Empty<byte>())) }));
+                new List<(ulong, IMessage)> { (0, new Message(Array.Empty<byte>())) }));
             // 1s should be enough to catch this at least some of the time
             new Utils<Deliver>(testOutputHelper).WaitUntilTaskCompletes(testPassed, false);
             await client.DeleteStream(stream);
