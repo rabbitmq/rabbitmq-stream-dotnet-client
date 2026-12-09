@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO.Compression;
 using System.Threading.Tasks;
 
 namespace RabbitMQ.Stream.Client;
@@ -50,8 +51,9 @@ public interface IProducer : IClosable
     /// <param name="publishingId"></param>
     /// <param name="subEntryMessages">Messages to aggregate</param>
     /// <param name="compressionType"> Type of compression. By default the client supports GZIP and none</param>
+    /// <param name="compressionLevel"> Compression level. Ignored if <paramref name="compressionType"/> is none</param>
     /// <returns></returns>
-    public ValueTask Send(ulong publishingId, List<Message> subEntryMessages, CompressionType compressionType);
+    public ValueTask Send(ulong publishingId, List<Message> subEntryMessages, CompressionType compressionType, CompressionLevel compressionLevel = CompressionLevel.Optimal);
 
     /// <summary>
     /// Return the last publishing id.

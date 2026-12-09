@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -259,7 +260,7 @@ public class RawSuperStreamProducer : ISuperStreamProducer, IDisposable
         }
     }
 
-    public async ValueTask Send(ulong publishingId, List<Message> subEntryMessages, CompressionType compressionType)
+    public async ValueTask Send(ulong publishingId, List<Message> subEntryMessages, CompressionType compressionType, CompressionLevel compressionLevel = CompressionLevel.Optimal)
     {
         ThrowIfClosed();
         var aggregate = new List<(IProducer, List<Message>)>();
@@ -287,7 +288,7 @@ public class RawSuperStreamProducer : ISuperStreamProducer, IDisposable
             // sub aggregate is a list of messages that have to be sent to the same producer
             foreach (var (producer, messages) in aggregate)
             {
-                await producer.Send(publishingId, messages, compressionType).ConfigureAwait(false);
+                await producer.Send(publishingId, messages, compressionType, compressionLevel).ConfigureAwait(false);
             }
         }
         finally
