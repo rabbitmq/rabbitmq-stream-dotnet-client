@@ -15,7 +15,7 @@ namespace RabbitMQ.Stream.Client.Reliable;
 public record SuperStreamConfig
 {
     public bool Enabled { get; init; } = true;
-    public Func<Message, string> Routing { get; set; }
+    public Func<IMessage, string> Routing { get; set; }
 
     public RoutingStrategyType RoutingStrategyType { get; set; } = RoutingStrategyType.Hash;
 }
@@ -238,7 +238,7 @@ public class Producer : ProducerFactory
     /// This method does not throw during send. On error the message is treated as timed out;
     /// <see cref="ProducerConfig.ConfirmationHandler"/> will be invoked with status <see cref="ConfirmationStatus.ClientTimeoutError"/>.
     /// </remarks>
-    public async ValueTask Send(Message message)
+    public async ValueTask Send(IMessage message)
     {
         await SemaphoreSlim.WaitAsync().ConfigureAwait(false);
         try
@@ -256,7 +256,7 @@ public class Producer : ProducerFactory
         return await _producer.GetLastPublishingId().ConfigureAwait(false);
     }
 
-    internal async ValueTask SendInternal(ulong publishingId, Message message)
+    internal async ValueTask SendInternal(ulong publishingId, IMessage message)
     {
         ThrowIfClosed();
         _confirmationPipe.AddUnConfirmedMessage(publishingId, message);
@@ -304,7 +304,7 @@ public class Producer : ProducerFactory
     /// <see cref="ProducerConfig.ConfirmationHandler"/> will be invoked with status <see cref="ConfirmationStatus.ClientTimeoutError"/>.
     /// </remarks>
     /// </summary>
-    public async ValueTask Send(List<Message> messages, CompressionType compressionType)
+    public async ValueTask Send(List<IMessage> messages, CompressionType compressionType)
     {
         ThrowIfClosed();
         await SemaphoreSlim.WaitAsync().ConfigureAwait(false);
@@ -361,11 +361,11 @@ public class Producer : ProducerFactory
     /// This method does not throw during send. On error the messages are treated as timed out;
     /// <see cref="ProducerConfig.ConfirmationHandler"/> will be invoked with status <see cref="ConfirmationStatus.ClientTimeoutError"/>.
     /// </remarks>
-    public async ValueTask Send(List<Message> messages)
+    public async ValueTask Send(List<IMessage> messages)
     {
         ThrowIfClosed();
         await SemaphoreSlim.WaitAsync().ConfigureAwait(false);
-        var messagesToSend = new List<(ulong, Message)>();
+        var messagesToSend = new List<(ulong, IMessage)>();
         foreach (var message in messages)
         {
             Interlocked.Increment(ref _publishingId);

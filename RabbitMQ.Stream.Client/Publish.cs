@@ -29,10 +29,10 @@ namespace RabbitMQ.Stream.Client
         }
 
         internal readonly byte publisherId;
-        private readonly List<(ulong, Message)> messages;
+        private readonly List<(ulong, IMessage)> messages;
         public int MessageCount { get; }
 
-        public Publish(byte publisherId, List<(ulong, Message)> messages)
+        public Publish(byte publisherId, List<(ulong, IMessage)> messages)
         {
             this.publisherId = publisherId;
             this.messages = messages;

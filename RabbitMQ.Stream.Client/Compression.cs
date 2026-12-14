@@ -29,7 +29,7 @@ namespace RabbitMQ.Stream.Client
     // used by SubEntryPublish to publish the messages
     public interface ICompressionCodec
     {
-        void Compress(List<Message> messages);
+        void Compress(List<IMessage> messages);
         int Write(Span<byte> span);
         int CompressedSize { get; }
         int UnCompressedSize { get; }
@@ -43,9 +43,9 @@ namespace RabbitMQ.Stream.Client
 
     public class NoneCompressionCodec : ICompressionCodec
     {
-        private List<Message> messages;
+        private List<IMessage> messages;
 
-        public void Compress(List<Message> messages)
+        public void Compress(List<IMessage> messages)
         {
             this.messages = messages ?? throw new ArgumentNullException(nameof(messages));
             UnCompressedSize = messages.Sum(msg => 4 + msg.Size);
@@ -81,7 +81,7 @@ namespace RabbitMQ.Stream.Client
     {
         private ReadOnlySequence<byte> compressedReadOnlySequence;
 
-        public void Compress(List<Message> messages)
+        public void Compress(List<IMessage> messages)
         {
             MessagesCount = messages.Count;
             UnCompressedSize = messages.Sum(msg => 4 + msg.Size);
@@ -168,15 +168,14 @@ namespace RabbitMQ.Stream.Client
 
     public static class CompressionHelper
     {
-        public static ICompressionCodec Compress(List<Message> messages, CompressionType compressionType)
+        public static ICompressionCodec Compress(List<IMessage> messages, CompressionType compressionType)
         {
             if (messages.Count > ushort.MaxValue)
             {
                 throw new OutOfBoundsException($"List out of limits: 0-{ushort.MaxValue}");
             }
 
-            var codec
-                = StreamCompressionCodecs.GetCompressionCodec(compressionType);
+            var codec = StreamCompressionCodecs.GetCompressionCodec(compressionType);
             codec.Compress(messages);
             return codec;
         }

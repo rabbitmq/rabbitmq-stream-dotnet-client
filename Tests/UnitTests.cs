@@ -320,7 +320,7 @@ namespace Tests
         [Fact]
         public void CompressUnCompressShouldHaveTheSize()
         {
-            void PumpMessages(ICollection<Message> messages)
+            void PumpMessages(ICollection<IMessage> messages)
             {
                 for (var i = 0; i < 54321; i++)
                 {
@@ -331,7 +331,7 @@ namespace Tests
             // test the compress routine
             // The uncompressed data len _must_ be equal to the original iCompress.UnCompressedSize
             // 
-            void AssertCompress(List<Message> messages, CompressionType compressionType)
+            void AssertCompress(List<IMessage> messages, CompressionType compressionType)
             {
                 var codec = CompressionHelper.Compress(messages, compressionType);
                 var data = new Span<byte>(new byte[codec.UnCompressedSize]);
@@ -347,7 +347,7 @@ namespace Tests
                 Assert.True(unCompress.Length == codec.UnCompressedSize);
             }
 
-            var messagesTest = new List<Message>();
+            var messagesTest = new List<IMessage>();
             PumpMessages(messagesTest);
             AssertCompress(messagesTest, CompressionType.Gzip);
             AssertCompress(messagesTest, CompressionType.None);
@@ -357,7 +357,7 @@ namespace Tests
         public void CodeNotFoundException()
         {
             // Raise an exception for the codec not implemented.
-            var messages = new List<Message>();
+            var messages = new List<IMessage>();
 
             // codec for CompressionType.Lz4 does not exist.
             Assert.Throws<CodecNotFoundException>(() => CompressionHelper.Compress(messages,
@@ -374,7 +374,7 @@ namespace Tests
 
         private class FakeCodec : ICompressionCodec
         {
-            public void Compress(List<Message> messages)
+            public void Compress(List<IMessage> messages)
             {
                 // nothing to do
             }
@@ -404,7 +404,7 @@ namespace Tests
             var types = new List<CompressionType> { CompressionType.Lz4, CompressionType.Snappy, CompressionType.Zstd };
             foreach (var compressionType in types)
             {
-                var messages = new List<Message>();
+                var messages = new List<IMessage>();
                 // codec for CompressionType does not exist.
                 Assert.Throws<CodecNotFoundException>(() => CompressionHelper.Compress(messages,
                     compressionType));
@@ -430,7 +430,7 @@ namespace Tests
             var types = new List<CompressionType> { CompressionType.Lz4, CompressionType.Snappy, CompressionType.Zstd };
             foreach (var compressionType in types)
             {
-                var messages = new List<Message>();
+                var messages = new List<IMessage>();
 
                 // Add codec first time. Ok.
                 StreamCompressionCodecs.RegisterCodec<FakeCodec>(compressionType);

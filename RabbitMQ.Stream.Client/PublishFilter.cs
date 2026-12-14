@@ -11,7 +11,7 @@ namespace RabbitMQ.Stream.Client
     public struct PublishFilter : ICommand, ICommandVersions
     {
         internal const ushort Key = 2;
-        private readonly Func<Message, string> _filterValueExtractor;
+        private readonly Func<IMessage, string> _filterValueExtractor;
         private static byte Version => Consts.Version2;
 
         public int SizeNeeded
@@ -50,7 +50,7 @@ namespace RabbitMQ.Stream.Client
         }
 
         private readonly byte publisherId;
-        private readonly List<(ulong, Message)> messages;
+        private readonly List<(ulong, IMessage)> messages;
         private readonly ILogger _logger;
 
         private bool IsFilterSet()
@@ -60,8 +60,11 @@ namespace RabbitMQ.Stream.Client
 
         private int MessageCount { get; set; }
 
-        public PublishFilter(byte publisherId, List<(ulong, Message)> messages,
-            Func<Message, string> filterValueExtractor, ILogger logger)
+        public PublishFilter(
+            byte publisherId,
+            List<(ulong, IMessage)> messages,
+            Func<IMessage, string> filterValueExtractor,
+            ILogger logger)
         {
             this.publisherId = publisherId;
             this.messages = messages;

@@ -53,7 +53,7 @@ public enum ConfirmationStatus : ushort
 public class MessagesConfirmation
 {
     public ulong PublishingId { get; internal set; }
-    public List<Message> Messages { get; internal init; }
+    public List<IMessage> Messages { get; internal init; }
     public DateTime InsertDateTime { get; init; }
     public ConfirmationStatus Status { get; internal set; }
 
@@ -139,21 +139,28 @@ public class ConfirmationPipe
         }
     }
 
-    internal void AddUnConfirmedMessage(ulong publishingId, Message message)
+    internal void AddUnConfirmedMessage(ulong publishingId, IMessage message)
     {
-        AddUnConfirmedMessage(publishingId, new List<Message> { message });
+        AddUnConfirmedMessage(publishingId, new List<IMessage> { message });
     }
 
-    internal void AddUnConfirmedMessage(ulong publishingId, List<Message> messages)
+    internal void AddUnConfirmedMessage(ulong publishingId, List<IMessage> messages)
     {
-        _waitForConfirmation.TryAdd(publishingId,
-            new MessagesConfirmation
+        var messagesConfirmation = new MessagesConfirmation
+        {
+            // We need to copy the messages because the user can reuse the same message or deleted them.
+            Messages = new List<IMessage>(messages),
+            PublishingId = publishingId,
+            InsertDateTime = DateTime.Now
+        };
+
+        if (!_waitForConfirmation.TryAdd(publishingId, messagesConfirmation))
+        {
+            foreach (var message in messagesConfirmation.Messages)
             {
-                // We need to copy the messages because the user can reuse the same message or deleted them.
-                Messages = new List<Message>(messages),
-                PublishingId = publishingId,
-                InsertDateTime = DateTime.Now
-            });
+                message.Release();
+            }
+        }
     }
 
     internal async Task RemoveUnConfirmedMessage(ConfirmationStatus confirmationStatus, ulong publishingId,

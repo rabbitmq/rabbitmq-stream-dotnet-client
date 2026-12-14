@@ -53,7 +53,7 @@ public class DeduplicatingProducer
     // the publishing id is used to deduplicate the messages
     // the publishing id must be unique and incremental. The publishing ID may have gaps.
     // It is important to always increment the ID, otherwise, messages will be discarded by the deduplication algorithm
-    public async ValueTask Send(ulong publishing, Message message)
+    public async ValueTask Send(ulong publishing, IMessage message)
     {
         await _producer.SendInternal(publishing, message).ConfigureAwait(false);
     }

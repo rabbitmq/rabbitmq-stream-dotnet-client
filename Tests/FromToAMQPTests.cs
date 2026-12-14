@@ -17,6 +17,7 @@ using RabbitMQ.Stream.Client.Reliable;
 using Xunit.Abstractions;
 using ApplicationProperties = RabbitMQ.Stream.Client.AMQP.ApplicationProperties;
 using ConnectionFactory = RabbitMQ.Client.ConnectionFactory;
+using IMessage = RabbitMQ.Stream.Client.IMessage;
 using Message = RabbitMQ.Stream.Client.Message;
 using Properties = RabbitMQ.Stream.Client.AMQP.Properties;
 
@@ -129,9 +130,9 @@ public class FromToAmqpTests
             channel.BasicPublish("", stream, properties, Encoding.UTF8.GetBytes($"FromAMQP 日本語{i}"));
         }
 
-        var tcs = new TaskCompletionSource<List<Message>>();
+        var tcs = new TaskCompletionSource<List<IMessage>>();
 
-        var messages = new List<Message>();
+        var messages = new List<IMessage>();
         var consumer = await Consumer.Create(new ConsumerConfig(system, stream)
         {
             OffsetSpec = new OffsetTypeFirst(),
@@ -147,7 +148,7 @@ public class FromToAmqpTests
             }
         });
 
-        new Utils<List<Message>>(_testOutputHelper).WaitUntilTaskCompletes(tcs);
+        new Utils<List<IMessage>>(_testOutputHelper).WaitUntilTaskCompletes(tcs);
         var result = await tcs.Task;
         Assert.Equal(NumberOfMessages, result.Count);
         for (var i = 0; i < result.Count; i++)
@@ -279,7 +280,7 @@ public class FromToAmqpTests
         var channel = connection.CreateModel();
         var properties = channel.CreateBasicProperties();
         const int NumberOfMessages = 500;
-        var messagesConsumed = new List<Message>();
+        var messagesConsumed = new List<IMessage>();
 
         var i = 0;
         while (i < NumberOfMessages)
@@ -304,7 +305,7 @@ public class FromToAmqpTests
             i++;
         }
 
-        Message CloneMessage(Message message)
+        IMessage CloneMessage(IMessage message)
         {
             var copy = new byte[message.Size];
             message.Write(copy);
@@ -312,7 +313,7 @@ public class FromToAmqpTests
             return Message.From(ref reader, (uint)message.Size);
         }
 
-        var tcs = new TaskCompletionSource<List<Message>>();
+        var tcs = new TaskCompletionSource<List<IMessage>>();
         var consumed = 0;
         var consumer = await Consumer.Create(new ConsumerConfig(system, stream)
         {
@@ -328,7 +329,7 @@ public class FromToAmqpTests
                 await Task.CompletedTask;
             }
         });
-        new Utils<List<Message>>(_testOutputHelper).WaitUntilTaskCompletes(tcs);
+        new Utils<List<IMessage>>(_testOutputHelper).WaitUntilTaskCompletes(tcs);
         var result = await tcs.Task;
         Assert.Equal(NumberOfMessages, result.Count);
         i = 0;
@@ -387,7 +388,7 @@ public class FromToAmqpTests
         var pr = await publisher.PublishAsync(message);
         Assert.Equal(OutcomeState.Accepted, pr.Outcome.State);
 
-        var tcs = new TaskCompletionSource<Message>();
+        var tcs = new TaskCompletionSource<IMessage>();
         var consumer = await Consumer.Create(new ConsumerConfig(system, stream)
         {
             OffsetSpec = new OffsetTypeFirst(),
@@ -398,7 +399,7 @@ public class FromToAmqpTests
             }
         });
 
-        new Utils<Message>(_testOutputHelper).WaitUntilTaskCompletes(tcs);
+        new Utils<IMessage>(_testOutputHelper).WaitUntilTaskCompletes(tcs);
         var result = await tcs.Task;
         Assert.Equal("msg from amqp 1.0", Encoding.ASCII.GetString(result.Data.Contents.ToArray()));
         Assert.Equal("1", result.Properties.MessageId);

@@ -237,7 +237,7 @@ public record RawSuperStreamConsumerConfig : IConsumerConfig
     /// MessageHandler is called when a message is received
     /// The first parameter is the stream name from which the message is coming from
     /// </summary>
-    public Func<string, RawConsumer, MessageContext, Message, Task> MessageHandler { get; set; }
+    public Func<string, RawConsumer, MessageContext, IMessage, Task> MessageHandler { get; set; }
 
     public Func<string, string, Task> ConnectionClosedHandler { get; set; }
     public string SuperStream { get; }
