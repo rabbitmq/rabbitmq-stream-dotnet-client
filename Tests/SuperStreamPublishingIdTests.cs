@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO.Compression;
 using System.Reflection;
 using System.Threading.Tasks;
 using RabbitMQ.Stream.Client;
@@ -61,7 +62,7 @@ public class SuperStreamPublishingIdTests
 
         public ValueTask Send(ulong id, Message message) => throw new NotSupportedException();
         public ValueTask Send(List<(ulong, Message)> messages) => throw new NotSupportedException();
-        public ValueTask Send(ulong id, List<Message> messages, CompressionType compressionType) =>
+        public ValueTask Send(ulong id, List<Message> messages, CompressionType compressionType, CompressionLevel compressionLevel) =>
             throw new NotSupportedException();
 
         public Task<ResponseCode> Close() => throw new NotSupportedException();

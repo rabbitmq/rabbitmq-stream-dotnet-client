@@ -5,6 +5,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
@@ -374,7 +375,7 @@ namespace Tests
 
         private class FakeCodec : ICompressionCodec
         {
-            public void Compress(List<Message> messages)
+            public void Compress(List<Message> messages, CompressionLevel compressionLevel)
             {
                 // nothing to do
             }
