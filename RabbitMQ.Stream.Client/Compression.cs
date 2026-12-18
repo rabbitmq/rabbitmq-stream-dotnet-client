@@ -133,11 +133,11 @@ namespace RabbitMQ.Stream.Client
     /// </summary>
     public static class StreamCompressionCodecs
     {
-        private static readonly Dictionary<CompressionType, Type> AvailableCompressCodecs =
+        private static readonly Dictionary<CompressionType, Func<ICompressionCodec>> AvailableCompressCodecs =
             new()
             {
-                { CompressionType.Gzip, typeof(GzipCompressionCodec) },
-                { CompressionType.None, typeof(NoneCompressionCodec) },
+                { CompressionType.Gzip, static () => new GzipCompressionCodec() },
+                { CompressionType.None, static () => new NoneCompressionCodec() },
             };
 
         public static void RegisterCodec<T>(CompressionType compressionType) where T : ICompressionCodec, new()
@@ -147,7 +147,7 @@ namespace RabbitMQ.Stream.Client
                 throw new CodecAlreadyExistException($"codec for {compressionType} already exist.");
             }
 
-            AvailableCompressCodecs.Add(compressionType, typeof(T));
+            AvailableCompressCodecs.Add(compressionType, static () => new T());
         }
 
         public static void UnRegisterCodec(CompressionType compressionType)
@@ -157,12 +157,12 @@ namespace RabbitMQ.Stream.Client
 
         public static ICompressionCodec GetCompressionCodec(CompressionType compressionType)
         {
-            if (!AvailableCompressCodecs.ContainsKey(compressionType))
+            if (!AvailableCompressCodecs.TryGetValue(compressionType, out var factory))
             {
                 throw new CodecNotFoundException($"codec for {compressionType} not found");
             }
 
-            return (ICompressionCodec)Activator.CreateInstance(AvailableCompressCodecs[compressionType]);
+            return factory();
         }
     }
 
