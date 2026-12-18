@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.14.0]
+### 1.14.0 - 2026-14-12
+- [Release notes 1.14.0](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/releases/tag/v1.14.0)
+### Enhancements
+- Add stream-initial-offset support to StreamSpec by @Gsantomaggio in [#497](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/497)
+- fix: honor endpoint address family in DNS resolver by @pcbeingused33 in [#499](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/499)
+- The double pass through the collection by @SoftStoneDevelop in [#492](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/492)
+- Change NuGet Trusted publisher owner to RabbitMQ by @Gsantomaggio in [#501](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/501)
+- Actualize the 'Shipped' file according to the data from the latest release by @SoftStoneDevelop in [#508](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/508)
+- Preserve broker errors when querying super stream publishing IDs by @pcbeingused33 in [#502](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/502)
+- Don't cache the routes of a failed super stream route query by @pcbeingused33 in [#512](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/512)
+
+### Bug Fix
+- fix: honor endpoint address family when resolving broker DNS by @pcbeingused33 in [#495](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/495)
+- fix: pass InitialCredits to super stream partition consumers by @pcbeingused33 in [#500](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/500)
+- Fix CI setup script for bash 3.2 compatibility by @Gsantomaggio in [#509](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/509)
+
 ## [1.13.0]
 ### 1.13.0 - 2026-16-11
 - [Release notes 1.13.0](https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/releases/tag/v1.13.0)
