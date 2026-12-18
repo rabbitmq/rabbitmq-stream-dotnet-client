@@ -310,6 +310,13 @@ namespace RabbitMQ.Stream.Client
             }
         }
 
+        // The producer outlives the locator connection, so it can't keep a reference to the client
+        private async Task<RouteQueryResponse> QueryRoute(string superStream, string routingKey)
+        {
+            await MayBeReconnectLocator().ConfigureAwait(false);
+            return await _client.QueryRoute(superStream, routingKey).ConfigureAwait(false);
+        }
+
         /// <summary>
         /// Stores an offset for a consumer on a stream. Used for offset tracking and recovery.
         /// </summary>
@@ -375,7 +382,7 @@ namespace RabbitMQ.Stream.Client
                 throw new CreateProducerException("Routing Key Extractor must be provided");
             }
 
-            rawSuperStreamProducerConfig.Client = _client;
+            rawSuperStreamProducerConfig.QueryRoute = QueryRoute;
             rawSuperStreamProducerConfig.Pool = PoolProducers;
 
             var partitions = await _client.QueryPartition(rawSuperStreamProducerConfig.SuperStream)

@@ -69,7 +69,7 @@ public class RawSuperStreamProducer : ISuperStreamProducer, IDisposable
         _defaultRoutingConfiguration.RoutingStrategy = _config.RoutingStrategyType switch
         {
             RoutingStrategyType.Key => new KeyRoutingStrategy(_config.Routing,
-                _config.Client.QueryRoute, _config.SuperStream),
+                _config.QueryRoute, _config.SuperStream),
             RoutingStrategyType.Hash => new HashRoutingMurmurStrategy(_config.Routing),
             _ => new HashRoutingMurmurStrategy(_config.Routing)
         };
@@ -384,7 +384,7 @@ public record RawSuperStreamProducerConfig : IProducerConfig
 
     public Func<string, string, Task> ConnectionClosedHandler { get; set; }
 
-    internal Client Client { get; set; }
+    internal Func<string, string, Task<RouteQueryResponse>> QueryRoute { get; set; }
 }
 
 public interface IRoutingConfiguration
