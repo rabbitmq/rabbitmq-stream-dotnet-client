@@ -594,5 +594,53 @@ namespace Tests
             var written = data.Write(buffer);
             Assert.Equal(expectedLengthWritten, written);
         }
+
+        [Theory]
+        [InlineData(-129)]
+        [InlineData(-128)]
+        [InlineData(-1)]
+        [InlineData(0)]
+        [InlineData(127)]
+        [InlineData(128)]
+        public void ReadInt32SignExtendsSmallint(int expected)
+        {
+            var buffer = new byte[AmqpWireFormatting.GetAnySize(expected)];
+            var written = AmqpWireFormatting.WriteAny(buffer, expected);
+            Assert.Equal(buffer.Length, written);
+
+            var reader = new SequenceReader<byte>(new ReadOnlySequence<byte>(buffer));
+            var read = AmqpWireFormatting.ReadInt32(ref reader, out var actual);
+            Assert.Equal(written, read);
+            Assert.Equal(expected, actual);
+
+            var anyReader = new SequenceReader<byte>(new ReadOnlySequence<byte>(buffer));
+            var anyRead = AmqpWireFormatting.ReadAny(ref anyReader, out var anyActual);
+            Assert.Equal(written, anyRead);
+            Assert.Equal(expected, anyActual);
+        }
+
+        [Theory]
+        [InlineData(-129L)]
+        [InlineData(-128L)]
+        [InlineData(-1L)]
+        [InlineData(0L)]
+        [InlineData(127L)]
+        [InlineData(128L)]
+        public void ReadInt64SignExtendsSmalllong(long expected)
+        {
+            var buffer = new byte[AmqpWireFormatting.GetAnySize(expected)];
+            var written = AmqpWireFormatting.WriteAny(buffer, expected);
+            Assert.Equal(buffer.Length, written);
+
+            var reader = new SequenceReader<byte>(new ReadOnlySequence<byte>(buffer));
+            var read = AmqpWireFormatting.ReadInt64(ref reader, out var actual);
+            Assert.Equal(written, read);
+            Assert.Equal(expected, actual);
+
+            var anyReader = new SequenceReader<byte>(new ReadOnlySequence<byte>(buffer));
+            var anyRead = AmqpWireFormatting.ReadAny(ref anyReader, out var anyActual);
+            Assert.Equal(written, anyRead);
+            Assert.Equal(expected, anyActual);
+        }
     }
 }

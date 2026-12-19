@@ -275,7 +275,7 @@ namespace RabbitMQ.Stream.Client.AMQP
             {
                 case FormatCode.Smalllong:
                     offset += WireFormatting.ReadByte(ref reader, out var lenB);
-                    value = lenB;
+                    value = (sbyte)lenB;
                     return offset;
                 case FormatCode.Long:
                     offset += WireFormatting.ReadInt64(ref reader, out var lenI);
@@ -466,7 +466,7 @@ namespace RabbitMQ.Stream.Client.AMQP
             {
                 case FormatCode.Smallint:
                     offset += WireFormatting.ReadByte(ref reader, out var valueB);
-                    value = valueB;
+                    value = (sbyte)valueB;
                     return offset;
                 case FormatCode.Int:
                     offset += WireFormatting.ReadInt32(ref reader, out value);
