@@ -594,5 +594,29 @@ namespace Tests
             var written = data.Write(buffer);
             Assert.Equal(expectedLengthWritten, written);
         }
+
+        [Theory]
+        [InlineData((sbyte)0)]
+        [InlineData((sbyte)42)]
+        [InlineData((sbyte)-42)]
+        [InlineData(sbyte.MinValue)]
+        [InlineData(sbyte.MaxValue)]
+        public void SByteApplicationPropertySizeAndRoundTrip(sbyte value)
+        {
+            Assert.Equal(2, AmqpWireFormatting.GetAnySize(value));
+
+            var message = new Message(Encoding.UTF8.GetBytes("hello"))
+            {
+                ApplicationProperties = new ApplicationProperties { ["sbyte_value"] = value }
+            };
+
+            var buffer = new byte[message.Size];
+            var written = message.Write(buffer);
+            Assert.Equal(message.Size, written);
+
+            var seq = new ReadOnlySequence<byte>(buffer, 0, written);
+            var parsed = Message.From(ref seq, (uint)written);
+            Assert.Equal(value, parsed.ApplicationProperties["sbyte_value"]);
+        }
     }
 }

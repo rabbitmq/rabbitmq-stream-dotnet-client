@@ -361,6 +361,8 @@ namespace RabbitMQ.Stream.Client.AMQP
                 byte[] bArr => GetBytesSize(bArr),
                 byte => 1 // FormatCode.Ubyte 
                         + 1, // value
+                sbyte => 1 // FormatCode.Byte
+                         + 1, // value
                 DateTime d => GetTimestampSize(d),
                 _ => throw new AmqpParseException($"GetAnySize Invalid type {value}")
             };
