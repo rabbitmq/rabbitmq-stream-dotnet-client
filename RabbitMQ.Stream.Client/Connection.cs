@@ -220,6 +220,15 @@ namespace RabbitMQ.Stream.Client
                     {
                         reader.AdvanceTo(buffer.Start, buffer.End);
                     }
+
+                    if (result.IsCompleted)
+                    {
+                        // The peer closed its side. What is left is an incomplete frame that will never be
+                        // completed. The socket still counts as connected, and every read would return the
+                        // same bytes at once, so the loop would never end.
+                        _logger?.LogDebug("TCP Connection Closed inside a frame!");
+                        break;
+                    }
                 }
             }
             catch (OperationCanceledException e)
