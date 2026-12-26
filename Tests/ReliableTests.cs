@@ -49,7 +49,7 @@ public class ReliableTests
         confirmationPipe.Start();
         confirmationPipe.AddUnConfirmedMessage(1, new Message(Encoding.UTF8.GetBytes($"hello")));
         confirmationPipe.AddUnConfirmedMessage(2,
-            new List<Message>() { new Message(Encoding.UTF8.GetBytes($"hello")) });
+            new List<IMessage>() { new Message(Encoding.UTF8.GetBytes($"hello")) });
         new Utils<int>(_testOutputHelper).WaitUntilTaskCompletes(confirmationTask);
         Assert.Equal(2, await confirmationTask.Task);
         Assert.Equal(2, l.Count);
@@ -80,7 +80,7 @@ public class ReliableTests
         confirmationPipe.Start();
         var message = new Message(Encoding.UTF8.GetBytes($"hello"));
         confirmationPipe.AddUnConfirmedMessage(1, message);
-        confirmationPipe.AddUnConfirmedMessage(2, new List<Message>() { message });
+        confirmationPipe.AddUnConfirmedMessage(2, new List<IMessage>() { message });
         await confirmationPipe.RemoveUnConfirmedMessage(ConfirmationStatus.Confirmed, 1, null);
         await confirmationPipe.RemoveUnConfirmedMessage(ConfirmationStatus.Confirmed, 2, null);
         new Utils<List<MessagesConfirmation>>(_testOutputHelper).WaitUntilTaskCompletes(confirmationTask);
@@ -123,7 +123,7 @@ public class ReliableTests
             await producer.Send(new Message(Encoding.UTF8.GetBytes($"hello {i}")));
         }
 
-        List<Message> messages = new()
+        List<IMessage> messages = new()
         {
             new Message(Encoding.UTF8.GetBytes($"hello Message1")),
             new Message(Encoding.UTF8.GetBytes($"hello Message2"))
@@ -196,7 +196,7 @@ public class ReliableTests
 
         for (var i = 0; i < 5; i++)
         {
-            List<Message> messages = new() { new Message(Encoding.UTF8.GetBytes($"hello list")) };
+            List<IMessage> messages = new() { new Message(Encoding.UTF8.GetBytes($"hello list")) };
             await producer.Send(messages, CompressionType.None);
         }
 

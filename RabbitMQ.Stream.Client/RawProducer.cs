@@ -219,7 +219,7 @@ namespace RabbitMQ.Stream.Client
         /// <param name="publishingId"></param>
         /// <param name="subEntryMessages"> List of messages for sub-entry. Max len allowed is ushort.MaxValue</param>
         /// <param name="compressionType">No Compression, Gzip Compression. Other types are not provided by default</param>
-        public async ValueTask Send(ulong publishingId, List<Message> subEntryMessages, CompressionType compressionType)
+        public async ValueTask Send(ulong publishingId, List<IMessage> subEntryMessages, CompressionType compressionType)
         {
             ThrowIfClosed();
             if (subEntryMessages.Count != 0)
@@ -244,14 +244,14 @@ namespace RabbitMQ.Stream.Client
         /// The Send(Message) method is asynchronous the aggregation of messages is done in the background.
         /// </summary>
         /// <param name="messages"></param>
-        public async ValueTask Send(List<(ulong, Message)> messages)
+        public async ValueTask Send(List<(ulong, IMessage)> messages)
         {
             ThrowIfClosed();
             PreValidateBatch(messages);
             await InternalBatchSend(messages).ConfigureAwait(false);
         }
 
-        private async Task InternalBatchSend(List<(ulong, Message)> messages)
+        private async Task InternalBatchSend(List<(ulong, IMessage)> messages)
         {
             for (var i = 0; i < messages.Count; i++)
             {
@@ -264,7 +264,7 @@ namespace RabbitMQ.Stream.Client
             }
         }
 
-        internal void PreValidateBatch(List<(ulong, Message)> messages)
+        internal void PreValidateBatch(List<(ulong, IMessage)> messages)
         {
             if (messages.Count > _config.MaxInFlight)
             {
@@ -281,7 +281,7 @@ namespace RabbitMQ.Stream.Client
             }
         }
 
-        private async Task SendMessages(List<(ulong, Message)> messages, bool clearMessagesList = true)
+        private async Task SendMessages(List<(ulong, IMessage)> messages, bool clearMessagesList = true)
         {
             ThrowIfClosed();
             if (IsFilteringEnabled)
@@ -329,7 +329,7 @@ namespace RabbitMQ.Stream.Client
         /// <param name="message">Message to store</param>>
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public async ValueTask Send(ulong publishingId, Message message)
+        public async ValueTask Send(ulong publishingId, IMessage message)
         {
             ThrowIfClosed();
             if (message.Size > _client.MaxFrameSize)
@@ -354,7 +354,7 @@ namespace RabbitMQ.Stream.Client
         {
             try
             {
-                var messages = new List<(ulong, Message)>(_config.MessagesBufferSize);
+                var messages = new List<(ulong, IMessage)>(_config.MessagesBufferSize);
                 // the 9 bytes are the minimum overhead for a Publish frame with no messages, so we start with that
                 long wireFrameSize = Publish.HeaderSize;
                 while (await _messageBuffer.Reader.WaitToReadAsync(Token).ConfigureAwait(false))

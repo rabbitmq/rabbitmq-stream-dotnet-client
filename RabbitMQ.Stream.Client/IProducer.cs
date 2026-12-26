@@ -12,13 +12,13 @@ public interface ISuperStreamProducer : IProducer
 {
     public Task ReconnectPartition(StreamInfo streamInfo);
 }
-// <summary>
-// Producer interface for sending messages to a stream.
-// There are different types of producers:
-// - Standard producer
-// - Super-Stream producer
-// </summary>
 
+/// <summary>
+/// Producer interface for sending messages to a stream.
+/// There are different types of producers:
+/// - Standard producer
+/// - Super-Stream producer
+/// </summary>
 public interface IProducer : IClosable
 {
     /// <summary>
@@ -29,7 +29,7 @@ public interface IProducer : IClosable
     /// <param name="publishingId">Publishing id</param>
     /// <param name="message"> Message </param>
     /// <returns></returns>
-    public ValueTask Send(ulong publishingId, Message message);
+    public ValueTask Send(ulong publishingId, IMessage message);
 
     /// <summary>
     /// Send the messages in batch to the stream in synchronous mode.
@@ -38,7 +38,7 @@ public interface IProducer : IClosable
     /// </summary>
     /// <param name="messages">Batch messages to send</param>
     /// <returns></returns>
-    public ValueTask Send(List<(ulong, Message)> messages);
+    public ValueTask Send(List<(ulong, IMessage)> messages);
 
     /// <summary>
     /// Enable sub-batch feature.
@@ -51,7 +51,7 @@ public interface IProducer : IClosable
     /// <param name="subEntryMessages">Messages to aggregate</param>
     /// <param name="compressionType"> Type of compression. By default the client supports GZIP and none</param>
     /// <returns></returns>
-    public ValueTask Send(ulong publishingId, List<Message> subEntryMessages, CompressionType compressionType);
+    public ValueTask Send(ulong publishingId, List<IMessage> subEntryMessages, CompressionType compressionType);
 
     /// <summary>
     /// Return the last publishing id.
@@ -82,7 +82,7 @@ public record ProducerFilter
     /// FilterValue is a function that returns the filter value.
     /// It is executed for each message.
     /// </summary>
-    public Func<Message, string> FilterValue { get; set; } = null;
+    public Func<IMessage, string> FilterValue { get; set; } = null;
 }
 
 public record IProducerConfig : EntityCommonConfig, INamedEntity

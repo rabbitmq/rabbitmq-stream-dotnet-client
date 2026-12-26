@@ -44,7 +44,7 @@ public record ConsumerConfig : ReliableConfig
     /// </item>
     /// </list>
     /// </summary>
-    public Func<string, RawConsumer, MessageContext, Message, Task> MessageHandler { get; set; }
+    public Func<string, RawConsumer, MessageContext, IMessage, Task> MessageHandler { get; set; }
 
     /// <summary>
     /// Enable the SuperStream stream feature.

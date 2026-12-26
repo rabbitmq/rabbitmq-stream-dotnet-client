@@ -18,7 +18,7 @@ class StreamLz4Codec : ICompressionCodec // <1>
 
 
     private ReadOnlySequence<byte> _compressedReadOnlySequence;
-    public void Compress(List<Message> messages)
+    public void Compress(List<IMessage> messages)
     {
         MessagesCount = messages.Count;
         UnCompressedSize = messages.Sum(msg => 4 + msg.Size);
@@ -98,7 +98,7 @@ public class AddCustomCodec
         ).ConfigureAwait(false);
 
         var message = new Message(Encoding.UTF8.GetBytes("hello"));
-        var list = new List<Message> {message, message, message}; 
+        var list = new List<IMessage> {message, message, message}; 
         await producer.Send(list, CompressionType.Lz4).ConfigureAwait(false); // <2>
         // end::lz4-register-codec[]
         await producer.Close().ConfigureAwait(false);

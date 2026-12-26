@@ -180,7 +180,7 @@ public class RawSuperStreamProducer : ISuperStreamProducer, IDisposable
     }
 
     // based on the stream name and the partition key, we select the producer
-    private async Task<IProducer> GetProducerForMessage(Message message)
+    private async Task<IProducer> GetProducerForMessage(IMessage message)
     {
         if (_disposed)
         {
@@ -208,7 +208,7 @@ public class RawSuperStreamProducer : ISuperStreamProducer, IDisposable
         }
     }
 
-    public async ValueTask Send(ulong publishingId, Message message)
+    public async ValueTask Send(ulong publishingId, IMessage message)
     {
         ThrowIfClosed();
         var producer = await GetProducerForMessage(message).ConfigureAwait(false);
@@ -223,10 +223,10 @@ public class RawSuperStreamProducer : ISuperStreamProducer, IDisposable
         }
     }
 
-    public async ValueTask Send(List<(ulong, Message)> messages)
+    public async ValueTask Send(List<(ulong, IMessage)> messages)
     {
         ThrowIfClosed();
-        var aggregate = new List<(IProducer, List<(ulong, Message)>)>();
+        var aggregate = new List<(IProducer, List<(ulong, IMessage)>)>();
 
         // this part is not super-optimized
         // we have to re-assemble the messages in the right order
@@ -241,7 +241,7 @@ public class RawSuperStreamProducer : ISuperStreamProducer, IDisposable
             }
             else
             {
-                aggregate.Add((p, new List<(ulong, Message)>() { (subMessage.Item1, subMessage.Item2) }));
+                aggregate.Add((p, new List<(ulong, IMessage)>() { (subMessage.Item1, subMessage.Item2) }));
             }
         }
 
@@ -259,10 +259,10 @@ public class RawSuperStreamProducer : ISuperStreamProducer, IDisposable
         }
     }
 
-    public async ValueTask Send(ulong publishingId, List<Message> subEntryMessages, CompressionType compressionType)
+    public async ValueTask Send(ulong publishingId, List<IMessage> subEntryMessages, CompressionType compressionType)
     {
         ThrowIfClosed();
-        var aggregate = new List<(IProducer, List<Message>)>();
+        var aggregate = new List<(IProducer, List<IMessage>)>();
 
         // this part is not super-optimized
         // we have to re-assemble the messages in the right order
@@ -276,7 +276,7 @@ public class RawSuperStreamProducer : ISuperStreamProducer, IDisposable
             }
             else
             {
-                aggregate.Add((p, new List<Message>() { subMessage }));
+                aggregate.Add((p, new List<IMessage>() { subMessage }));
             }
         }
 
@@ -377,7 +377,7 @@ public record RawSuperStreamProducerConfig : IProducerConfig
     // The routing key extractor is used to extract the routing key from the message
     // The routing key is used to route the message to a stream
     // The user _must_ provides a custom extractor
-    public Func<Message, string> Routing { get; set; } = null;
+    public Func<IMessage, string> Routing { get; set; } = null;
     public Action<(string, Confirmation)> ConfirmHandler { get; set; } = _ => { };
 
     public RoutingStrategyType RoutingStrategyType { get; set; } = RoutingStrategyType.Hash;
@@ -405,7 +405,7 @@ internal class DefaultRoutingConfiguration : IRoutingConfiguration
 /// </summary>
 public interface IRoutingStrategy
 {
-    Task<List<string>> Route(Message message, List<string> partitions);
+    Task<List<string>> Route(IMessage message, List<string> partitions);
 }
 
 /// <summary>
@@ -417,11 +417,11 @@ public class HashRoutingMurmurStrategy : IRoutingStrategy
 {
     // The routing key extractor is a function that extracts the routing key from the message
     // it is usually passed by the user
-    private readonly Func<Message, string> _routingKeyExtractor;
+    private readonly Func<IMessage, string> _routingKeyExtractor;
     private const int Seed = 104729; //  must be the same to all the clients to be compatible
 
     // Routing based on the Murmur hash function
-    public Task<List<string>> Route(Message message, List<string> partitions)
+    public Task<List<string>> Route(IMessage message, List<string> partitions)
     {
         var key = _routingKeyExtractor(message);
         var hash = new Murmur32ManagedX86(Seed).ComputeHash(Encoding.UTF8.GetBytes(key));
@@ -430,7 +430,7 @@ public class HashRoutingMurmurStrategy : IRoutingStrategy
         return Task.FromResult(r);
     }
 
-    public HashRoutingMurmurStrategy(Func<Message, string> routingKeyExtractor)
+    public HashRoutingMurmurStrategy(Func<IMessage, string> routingKeyExtractor)
     {
         _routingKeyExtractor = routingKeyExtractor;
     }
@@ -441,12 +441,12 @@ public class HashRoutingMurmurStrategy : IRoutingStrategy
 /// </summary>
 public class KeyRoutingStrategy : IRoutingStrategy
 {
-    private readonly Func<Message, string> _routingKeyExtractor;
+    private readonly Func<IMessage, string> _routingKeyExtractor;
     private readonly Func<string, string, Task<RouteQueryResponse>> _routingKeyQFunc;
     private readonly string _superStream;
     private readonly Dictionary<string, List<string>> _cacheStream = new();
 
-    public async Task<List<string>> Route(Message message, List<string> partitions)
+    public async Task<List<string>> Route(IMessage message, List<string> partitions)
     {
         var key = _routingKeyExtractor(message);
         // If the stream is already in the cache we return it
@@ -469,7 +469,7 @@ public class KeyRoutingStrategy : IRoutingStrategy
                 select new List<string>() { resultStream }).FirstOrDefault();
     }
 
-    public KeyRoutingStrategy(Func<Message, string> routingKeyExtractor,
+    public KeyRoutingStrategy(Func<IMessage, string> routingKeyExtractor,
         Func<string, string, Task<RouteQueryResponse>> routingKeyQFunc, string superStream)
     {
         _routingKeyExtractor = routingKeyExtractor;
