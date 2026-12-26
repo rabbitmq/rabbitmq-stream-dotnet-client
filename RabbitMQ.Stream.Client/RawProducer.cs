@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO.Compression;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -219,15 +220,18 @@ namespace RabbitMQ.Stream.Client
         /// <param name="publishingId"></param>
         /// <param name="subEntryMessages"> List of messages for sub-entry. Max len allowed is ushort.MaxValue</param>
         /// <param name="compressionType">No Compression, Gzip Compression. Other types are not provided by default</param>
-        public async ValueTask Send(ulong publishingId, List<Message> subEntryMessages, CompressionType compressionType)
+        /// <param name="compressionLevel"> Compression level. Ignored if <paramref name="compressionType"/> is none</param>
+        public async ValueTask Send(ulong publishingId, List<Message> subEntryMessages, CompressionType compressionType, CompressionLevel compressionLevel = CompressionLevel.Optimal)
         {
             ThrowIfClosed();
             if (subEntryMessages.Count != 0)
             {
                 await SemaphoreAwaitAsync().ConfigureAwait(false);
                 var publishTask =
-                    _client.Publish(new SubEntryPublish(EntityId, publishingId,
-                        CompressionHelper.Compress(subEntryMessages, compressionType)));
+                    _client.Publish(new SubEntryPublish(
+                        EntityId,
+                        publishingId,
+                        CompressionHelper.Compress(subEntryMessages, compressionType, compressionLevel)));
                 await publishTask.ConfigureAwait(false);
             }
         }

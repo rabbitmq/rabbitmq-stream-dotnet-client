@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.IO.Compression;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -299,12 +300,13 @@ public class Producer : ProducerFactory
     /// See also: https://rabbitmq.github.io/rabbitmq-stream-dotnet-client/stable/htmlsingle/index.html#sub-entry-batching-and-compressionsummary>
     /// <param name="messages">The messages to aggregate and send.</param>
     /// <param name="compressionType">Compression type (e.g. GZIP or None).</param>
+    /// <param name="compressionLevel"> Compression level. Ignored if <paramref name="compressionType"/> is none</param>
     /// <remarks>
     /// This method does not throw during send. On error the batch is treated as timed out;
     /// <see cref="ProducerConfig.ConfirmationHandler"/> will be invoked with status <see cref="ConfirmationStatus.ClientTimeoutError"/>.
     /// </remarks>
     /// </summary>
-    public async ValueTask Send(List<Message> messages, CompressionType compressionType)
+    public async ValueTask Send(List<Message> messages, CompressionType compressionType, CompressionLevel compressionLevel = CompressionLevel.Optimal)
     {
         ThrowIfClosed();
         await SemaphoreSlim.WaitAsync().ConfigureAwait(false);
@@ -314,7 +316,7 @@ public class Producer : ProducerFactory
         {
             if (_producer.IsOpen())
             {
-                await _producer.Send(_publishingId, messages, compressionType).ConfigureAwait(false);
+                await _producer.Send(_publishingId, messages, compressionType, compressionLevel).ConfigureAwait(false);
             }
             else
             {
