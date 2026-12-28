@@ -323,10 +323,16 @@ namespace RabbitMQ.Stream.Client
 
         public ValueTask<bool> Publish<T>(T msg) where T : struct, ICommand
         {
+            return Publish(msg, CancellationToken.None);
+        }
+
+        // cancelWait: see Connection.Write
+        private ValueTask<bool> Publish<T>(T msg, CancellationToken cancelWait) where T : struct, ICommand
+        {
             try
             {
                 StreamMetrics.WrittenBytes(msg.SizeNeeded + 4);
-                return _connection.Write(msg);
+                return _connection.Write(msg, cancelWait);
             }
             catch (Exception e)
             {
@@ -350,6 +356,15 @@ namespace RabbitMQ.Stream.Client
                     (confirmCallback, errorCallback)));
                 response = await Request<DeclarePublisherRequest, DeclarePublisherResponse>(corr =>
                     new DeclarePublisherRequest(corr, publisherId, publisherRef, stream)).ConfigureAwait(false);
+            }
+            catch
+            {
+                // Otherwise the pool counts a publisher that nobody uses and never closes the connection
+                publishers.Remove(publisherId);
+                // The server could have registered the publisher anyway. The response does not matter,
+                // and commands are sent in order, so the id is free again before the next declare.
+                Publish(new DeletePublisherRequest(NextCorrelationId(), publisherId)).AsTask().IgnoreException();
+                throw;
             }
             finally
             {
@@ -375,7 +390,7 @@ namespace RabbitMQ.Stream.Client
                 {
                     var result =
                         await Request<DeletePublisherRequest, DeletePublisherResponse>(corr =>
-                            new DeletePublisherRequest(corr, publisherId)).ConfigureAwait(false);
+                            new DeletePublisherRequest(corr, publisherId), sendAfterTimeout: true).ConfigureAwait(false);
 
                     return result;
                 }
@@ -504,7 +519,7 @@ namespace RabbitMQ.Stream.Client
                     var result =
                         await Request<UnsubscribeRequest, UnsubscribeResponse>(corr =>
                                 new UnsubscribeRequest(corr, subscriptionId),
-                            TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+                            TimeSpan.FromSeconds(5), sendAfterTimeout: true).ConfigureAwait(false);
                     _logger.LogDebug("Unsubscribe request : {SubscriptionId}", subscriptionId);
 
                     return result;
@@ -539,7 +554,10 @@ namespace RabbitMQ.Stream.Client
                 new CommandVersionsRequest(corr)).ConfigureAwait(false);
         }
 
-        internal async ValueTask<TOut> Request<TIn, TOut>(Func<uint, TIn> request, TimeSpan? timeout = null)
+        // sendAfterTimeout: for requests that remove something. The client forgets the publisher or the subscription
+        // in any case, so the server must get the request even if nobody waits for the response anymore.
+        internal async ValueTask<TOut> Request<TIn, TOut>(Func<uint, TIn> request, TimeSpan? timeout = null,
+            bool sendAfterTimeout = false)
             where TIn : struct, ICommand where TOut : struct, ICommand
         {
             var corr = NextCorrelationId();
@@ -548,13 +566,15 @@ namespace RabbitMQ.Stream.Client
             TOut result;
             try
             {
-                await Publish(request(corr)).ConfigureAwait(false);
+                // The timeout includes the write: it blocks when the server does not read from the socket.
                 using var cts = new CancellationTokenSource(timeout ?? Parameters.RpcTimeOut);
                 await using (cts.Token.Register(
                                  valueTaskSource =>
                                      ((ManualResetValueTaskSource<TOut>)valueTaskSource).SetException(
                                          new TimeoutException()), tcs).ConfigureAwait(false))
                 {
+                    var write = Publish(request(corr), sendAfterTimeout ? CancellationToken.None : cts.Token);
+                    await WaitForWrite(write.AsTask(), cts.Token).ConfigureAwait(false);
                     var valueTask = new ValueTask<TOut>(tcs, tcs.Version);
                     result = await valueTask.ConfigureAwait(false);
                 }
@@ -573,6 +593,20 @@ namespace RabbitMQ.Stream.Client
             // so the timeout callback can't complete a task source that was already reused.
             PooledTaskSource<TOut>.Return(tcs);
             return result;
+        }
+
+        // When the timeout expires only the wait ends. A write that has already started goes on (see Connection.Write).
+        private static async Task WaitForWrite(Task write, CancellationToken timeoutToken)
+        {
+            try
+            {
+                await write.WaitAsync(timeoutToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException e) when (e.CancellationToken == timeoutToken)
+            {
+                write.IgnoreException();
+                throw new TimeoutException();
+            }
         }
 
         private uint NextCorrelationId()
@@ -851,9 +885,11 @@ namespace RabbitMQ.Stream.Client
             }
         }
 
-        private async ValueTask<bool> SendHeartBeat()
+        internal async ValueTask<bool> SendHeartBeat()
         {
-            return await Publish(new HeartBeatRequest()).ConfigureAwait(false);
+            // While a write is blocked the heartbeat is dropped. Otherwise one more would wait at each interval.
+            using var cts = new CancellationTokenSource(Consts.ShortWait);
+            return await Publish(new HeartBeatRequest(), cts.Token).ConfigureAwait(false);
         }
 
         private void InternalClose()

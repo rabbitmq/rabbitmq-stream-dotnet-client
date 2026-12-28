@@ -133,9 +133,16 @@ namespace RabbitMQ.Stream.Client
             return new Connection(socket, commandCallback, closedCallBack, sslOption, logger);
         }
 
-        public async ValueTask<bool> Write<T>(T command) where T : struct, ICommand
+        public ValueTask<bool> Write<T>(T command) where T : struct, ICommand
         {
-            await WriteCommand(command).ConfigureAwait(false);
+            return Write(command, CancellationToken.None);
+        }
+
+        // cancelWait only cancels the wait for another write. Once this write has started it is not cancelled:
+        // a partially written frame would break the connection for all its producers and consumers.
+        internal async ValueTask<bool> Write<T>(T command, CancellationToken cancelWait) where T : struct, ICommand
+        {
+            await WriteCommand(command, cancelWait).ConfigureAwait(false);
             // we return true to indicate that the command was written
             // In this PR https://github.com/rabbitmq/rabbitmq-stream-dotnet-client/pull/220
             // we made all WriteCommand async so await is enough to indicate that the command was written
@@ -143,7 +150,21 @@ namespace RabbitMQ.Stream.Client
             return true;
         }
 
-        private async Task WriteCommand<T>(T command) where T : struct, ICommand
+        private async Task WaitForWriteLock(CancellationToken cancelWait)
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(Token, cancelWait);
+            try
+            {
+                await _writeLock.WaitAsync(cts.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancelWait.IsCancellationRequested)
+            {
+                // the caller must be able to recognize its own token
+                throw new OperationCanceledException(cancelWait);
+            }
+        }
+
+        private async Task WriteCommand<T>(T command, CancellationToken cancelWait) where T : struct, ICommand
         {
             if (Token.IsCancellationRequested)
             {
@@ -156,9 +177,13 @@ namespace RabbitMQ.Stream.Client
             }
 
             // Only one thread should be able to write to the output pipeline at a time.
-            await _writeLock.WaitAsync(Token).ConfigureAwait(false);
+            await (cancelWait.CanBeCanceled ? WaitForWriteLock(cancelWait) : _writeLock.WaitAsync(Token))
+                .ConfigureAwait(false);
             try
             {
+                // The lock can still be granted when the caller has already given up
+                cancelWait.ThrowIfCancellationRequested();
+
                 const int dataLengthInfoBytes = 4; // for info about data size
                 var size = command.SizeNeeded;
                 var fullSize = dataLengthInfoBytes + size;

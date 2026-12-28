@@ -466,6 +466,56 @@ namespace Tests
         }
 
         [Fact]
+        public async Task HeartBeatRaiseCloseWhenTheHeartBeatCanNotBeSent()
+        {
+            // The send never completes, as when the socket does not accept more data,
+            // and nothing arrives from the server
+            var neverSent = new TaskCompletionSource<bool>();
+            var closeCalls = 0;
+            var hBeatHandler = new HeartBeatHandler(
+                () => new ValueTask<bool>(neverSent.Task),
+                (s, r) =>
+                {
+                    Interlocked.Increment(ref closeCalls);
+                    return Task.FromResult(new CloseResponse(0, ResponseCode.Ok));
+                },
+                1);
+            hBeatHandler.Start();
+            // 4 missed heartbeats plus the time to wait for the send,
+            // then some more time to see that the close is not called again
+            await Task.Delay(TimeSpan.FromSeconds(9));
+            Assert.Equal(1, Volatile.Read(ref closeCalls));
+            Assert.False(hBeatHandler.IsActive());
+        }
+
+        [Fact]
+        public async Task HeartBeatNotRaisesCloseWhenTheServerIsAlive()
+        {
+            // The heartbeat can't be sent, but the server still sends data:
+            // it is alive and only slow to read, for example during a disk alarm
+            var neverSent = new TaskCompletionSource<bool>();
+            var closeCalls = 0;
+            var hBeatHandler = new HeartBeatHandler(
+                () => new ValueTask<bool>(neverSent.Task),
+                (s, r) =>
+                {
+                    Interlocked.Increment(ref closeCalls);
+                    return Task.FromResult(new CloseResponse(0, ResponseCode.Ok));
+                },
+                1);
+            hBeatHandler.Start();
+            for (var i = 0; i < 80; i++)
+            {
+                hBeatHandler.UpdateHeartBeat();
+                await Task.Delay(TimeSpan.FromMilliseconds(100));
+            }
+
+            Assert.Equal(0, Volatile.Read(ref closeCalls));
+            Assert.True(hBeatHandler.IsActive());
+            hBeatHandler.Close();
+        }
+
+        [Fact]
         public void HeartBeatZeroNotRaisesClose()
         {
             // in this case the heartbeat is zero, so disabled
