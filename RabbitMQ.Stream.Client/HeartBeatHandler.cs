@@ -17,6 +17,7 @@ public class HeartBeatHandler
     internal const ushort Key = 23;
     private DateTime _lastUpdate = DateTime.Now;
     private uint _missedHeartbeat;
+    private bool _closed;
 
     private readonly Func<ValueTask<bool>> _sendHeartbeatFunc;
     private readonly Func<string, string, Task<CloseResponse>> _close;
@@ -94,12 +95,25 @@ public class HeartBeatHandler
 
     internal void Close()
     {
-        _timer.Close();
+        // Timer.Close is not thread-safe. The user and the read loop can close the client at the same time.
+        lock (_timer)
+        {
+            _closed = true;
+            _timer.Close();
+        }
     }
 
     internal void Start()
     {
-        _timer.Enabled = true;
+        lock (_timer)
+        {
+            // The server can close the connection before the client is ready.
+            // Enabling a closed timer starts it again, and nobody would stop it anymore.
+            if (!_closed)
+            {
+                _timer.Enabled = true;
+            }
+        }
     }
 
     internal bool IsActive()
