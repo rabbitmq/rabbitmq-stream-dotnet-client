@@ -71,16 +71,26 @@ namespace RabbitMQ.Stream.Client
             _incomingFramesTask = Task.Run(ProcessIncomingFrames);
         }
 
+        // Can be called more than once and by more than one thread: by the user, by the heartbeat and by
+        // ProcessIncomingFrames, when it handles the close response.
+        // The socket is closed once all concurrent calls have returned.
+        //
+        // Do not complete the reader here. PipeReader is not thread-safe: completing it while
+        // ProcessIncomingFrames uses or completes it can return the same buffer twice to
+        // ArrayPool<byte>.Shared, and then two unrelated users of the pool overwrite each other's data.
+        // The cancellation ends ProcessIncomingFrames after the frame it is handling, and that completes the reader.
+        // The writer needs no completion: WriteCommand passes its own buffer to WriteAsync, so the writer
+        // holds no pooled buffer, and it does not own the stream (leaveOpen).
         internal void Close()
         {
-            if (!_cancelTokenSource.IsCancellationRequested)
+            try
             {
                 _cancelTokenSource.Cancel();
             }
-
-            writer.Complete();
-            reader.Complete();
-            socket.Close();
+            finally
+            {
+                socket.Close();
+            }
         }
 
         private static void ApplySocketOptions(Socket socket, SocketOptions options)
