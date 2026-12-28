@@ -56,8 +56,25 @@ public class HeartBeatHandler
 
     private async Task PerformHeartBeatAsync()
     {
-        var f = _sendHeartbeatFunc();
-        await f.AsTask().WaitAsync(Consts.ShortWait).ConfigureAwait(false);
+        var send = _sendHeartbeatFunc().AsTask();
+        try
+        {
+            await send.WaitAsync(Consts.ShortWait).ConfigureAwait(false);
+        }
+        catch (Exception e)
+        {
+            // The heartbeat can't be sent, most likely because the server does not read from the socket.
+            // This is not enough to close the connection: the server can be alive and only slow to read.
+            // The check below decides, based on what the server sends.
+            send.IgnoreException();
+            _logger.LogWarning(e, "The heartbeat could not be sent");
+        }
+
+        // The connection can be closed while the heartbeat is being sent
+        if (!IsActive())
+        {
+            return;
+        }
 
         var seconds = (DateTime.Now - _lastUpdate).TotalSeconds;
         if (seconds < _heartbeat)
@@ -66,23 +83,24 @@ public class HeartBeatHandler
         }
 
         // missed the Heartbeat 
-        Interlocked.Increment(ref _missedHeartbeat);
-        _logger.LogWarning("Heartbeat missed: {MissedHeartbeatCounter}", _missedHeartbeat);
-        if (_missedHeartbeat <= 3)
+        var missedHeartbeat = Interlocked.Increment(ref _missedHeartbeat);
+        _logger.LogWarning("Heartbeat missed: {MissedHeartbeatCounter}", missedHeartbeat);
+        // Not "< 4": with a short interval the timer callbacks can overlap, and only one of them must close
+        if (missedHeartbeat != 4)
         {
             return;
         }
 
         // When the client does not receive the Heartbeat for three times the 
         // client will be closed
-        _logger.LogCritical("Too many heartbeats missed: {MissedHeartbeatCounter}", _missedHeartbeat);
+        _logger.LogCritical("Too many heartbeats missed: {MissedHeartbeatCounter}", missedHeartbeat);
         Close();
         // The heartbeat is missed for x times the client will be closed with the reason Unexpected
         // In this way the ReliableProducer / ReliableConsumer  will be able to handle the close reason
         // and reconnect the client
         // Even it is not a perfect solution, it is a good way to handle the case to avoid to introduce breaking changes
         // we need to review all the status and the close reason on the version 2.0
-        await _close($"Too many heartbeats missed: {_missedHeartbeat}. Client connection will be closed.",
+        await _close($"Too many heartbeats missed: {missedHeartbeat}. Client connection will be closed.",
             ConnectionClosedReason.TooManyHeartbeatsMissing).ConfigureAwait(false);
     }
 
